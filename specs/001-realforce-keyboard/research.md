@@ -7,7 +7,7 @@ present" below).
 
 ## Feasibility verdict
 
-- **Decision**: **Go with limits** (proposed; waiting for the user's approval: Go / Go with limits / Stop).
+- **Decision**: **Go with limits**, approved by the user on 2026-12-23 (chosen from Go / Go with limits / Stop).
 - **Rationale**: the keyboard exposes a vendor HID collection that any signed-in user can open on Windows, and
   two independent open-source projects describe the same frame layout and the same write commands for the
   settings the spec needs (actuation point for all keys, Key Lock, Caps Lock / Ctrl swap, save). One of them used
@@ -41,13 +41,14 @@ present" below).
 
 ## Decisions for the user
 
-Each changes the spec or the plan. Recommended answers first.
+Each changes the spec or the plan. Recommended answers first. Answered on 2026-12-23: U1 (go with limits) and U3
+(a: temporary, saved by a knob press), recorded in `spec.md` ("Clarifications"). Still open: U2, U4, U5.
 
 | # | Decision | Options | Recommended | Affects |
 |---|---|---|---|---|
-| U1 | Go / no-go | Go with limits; Go; Stop | Go with limits (the limits above) | everything |
+| U1 | Go / no-go | Go with limits; Go; Stop | Go with limits (the limits above). **Answered 2026-12-23: Go with limits** | everything |
 | U2 | The exact model on the keyboard's label (underside), and its firmware if known | R2A-JP4-BK, R2A-JPV-IV, R2SA-JP3-BK, R2SA-JP3-IV, other | read the label; the device-info read confirms it in the first hardware session | the model allow-list, `docs/protocol.md` |
-| U3 | Changes temporary or saved by default | (a) applied only, saved by a knob press; (b) saved automatically after each change, at most once per 10 s | (a): no flash wear, an unplug undoes a mistake, matches the vendor app's "Save to keyboard" | FR-005, the knob press, the unsaved marker |
+| U3 | Changes temporary or saved by default | (a) applied only, saved by a knob press; (b) saved automatically after each change, at most once per 10 s | (a): no flash wear, an unplug undoes a mistake, matches the vendor app's "Save to keyboard". **Answered 2026-12-23: (a)** | FR-005, the knob press, the unsaved marker |
 | U4 | App-linked APC | (a) later feature; (b) in this feature, following the application in front; (c) in this feature, only start and quit | (a) until the hardware checks show that an applied change lasts without a save; then (b) | User Story 6, FR-011, an extra adapter |
 | U5 | Which features first | (a) knob + Key Lock + info, then favourite keys + swap, app-linked last; (b) all of User Stories 1 to 5 at once; (c) knob only | (a): the knob is the main value; the Key Lock key is the simplest write; info is needed for the model check | the order of `tasks.md` phases |
 
@@ -191,7 +192,8 @@ Ranked by value and safety ("with limits" = needs the checks above first).
 
 ## Open questions
 
-- U1 to U5 above.
+- U2, U4 and U5 above (U1 and U3 answered on 2026-12-23).
+- Whether a separate save key is wanted for setups without an APC knob (today: the keyboard's Fn+F9).
 - Whether reads need `0x01`, and whether `0x01` end or closing the handle reverts unsaved changes (hardware
   step 2 and 4).
 - The APC value the keyboard reports in per-key mode (hardware step 3).

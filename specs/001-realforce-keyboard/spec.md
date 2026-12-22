@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft (waiting for the user's confirmation and the answers to the open questions)
+**Status**: Draft (feasibility approved as go with limits on 2026-12-23; one open question: app-linked APC)
 
 **Input**: User description: "MiraBox Realforce Keyboard Plugin: an unofficial, open-source MiraBox Stream Dock
 plugin that shows and changes the settings of a Topre REALFORCE R2A / R2SA 112-key JIS keyboard with APC
@@ -15,6 +15,17 @@ locked / unlocked, press toggles); favourite APC keys (one key per level, press 
 (switch the level while chosen games run); Caps Lock / Ctrl swap key (shows and toggles); device info key
 (model, firmware, connection). Never: factory reset, firmware or bootloader, lighting, the per-key lock map,
 anything not on the allow-list. Tests must never touch the real keyboard."
+
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: Feasibility verdict: go, go with limits, or stop? → A: Go with limits: build it with the limits in
+  `research.md` (reads, the session command and whether an applied change survives closing the device are
+  checked with the user present before any write is relied on; macOS is built by CI only; the plugin polls).
+- Q: Are changes temporary (lost when the keyboard is unplugged, saved only by a knob press) or saved
+  automatically after each change? → A: Temporary: turns and key presses only apply a change; the keyboard keeps
+  it only after an explicit knob press, at most once every 10 seconds.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -197,6 +208,8 @@ quitting; check the changes sent and the level restored.
 - The keyboard's own save (Fn+F9) or an unplug: the plugin cannot see them; the unsaved marker means "changed by
   this plugin since its last save", cleared when the keyboard is found again after an unplug.
 - Save pressed again within 10 seconds: refused with a visible "wait".
+- No APC knob placed (keys only): changes stay applied but unsaved; the keyboard's own Fn+F9 saves them. A
+  separate save key is not part of this feature.
 - Per-key mode: the knob shows "Per key"; a single detent does not overwrite the per-key points (scenario 1.8).
 - Stream Dock restarted or the control moved: the plugin reads the keyboard again and redraws.
 - A second keyboard of the same model plugged in: the plugin uses the first one found and the info key says that
@@ -215,10 +228,9 @@ quitting; check the changes sent and the level restored.
   and the real value.
 - **FR-004**: A knob press MUST save the applied settings to the keyboard only when something is unsaved, only on
   that explicit press, and at most once every 10 seconds.
-- **FR-005**: Changes MUST be applied without saving by default [NEEDS CLARIFICATION: temporary changes (lost when
-  the keyboard is unplugged, saved only by a knob press) or saved automatically after each change (at most once
-  every 10 seconds)?]. Knob turns, favourite keys, app-linked switching and refreshes MUST never save on their own
-  unless the user chooses automatic saving.
+- **FR-005**: Changes MUST be applied without saving (they last until the keyboard is unplugged or saved). Knob
+  turns, the Key Lock, swap and favourite APC keys, app-linked switching and refreshes MUST never save; only the
+  knob press of FR-004 saves.
 - **FR-006**: The control bar MUST show a marker while the plugin's last change is unsaved.
 - **FR-007**: The Key Lock key MUST show and switch the Key Lock; the swap key MUST show and switch the Caps Lock
   / left Ctrl swap.
@@ -282,7 +294,10 @@ quitting; check the changes sent and the level restored.
   tried; Stream Dock has no Linux version.
 - Behaviour defaults the user can change: act on key release and knob release; the knob stops at its ends; the
   stepping key wraps; show a change at once, then confirm it with the keyboard; turning right means deeper.
-- Changes are applied without saving and saved only by a knob press (see FR-005).
+- Changes are applied without saving and saved only by a knob press (FR-004, FR-005; clarified 2026-12-23).
+- Go with limits (clarified 2026-12-23): until the first hardware session with the user confirms the reads and
+  what happens to an applied change when the plugin closes the keyboard, the behaviour that depends on them
+  (refreshing, read-back, the unsaved marker, app-linked APC) is built and tested against the simulator only.
 - The plugin refreshes slowly (every 5 to 10 seconds) and only while one of its controls is visible.
 - One keyboard at a time; the first one found is used.
 - Every setting the plugin changes can also be restored on the keyboard itself (its APC key, Fn+F12 for the Key

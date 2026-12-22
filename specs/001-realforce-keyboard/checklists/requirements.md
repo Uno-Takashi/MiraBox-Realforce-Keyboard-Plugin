@@ -40,4 +40,7 @@
   contracts, not in the spec.
 - The keyboard model on the label and its firmware are open facts (Assumptions), not spec questions; they are
   collected with the hardware checks in `research.md`.
+- Validation run 2 (2026-12-23, after the clarification session): FR-005 resolved (temporary changes, saved only
+  by a knob press). 15/16 items passing, unchanged: one `[NEEDS CLARIFICATION]` marker remains (User Story 6,
+  app-linked APC now or later, front application or start and quit).
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.
