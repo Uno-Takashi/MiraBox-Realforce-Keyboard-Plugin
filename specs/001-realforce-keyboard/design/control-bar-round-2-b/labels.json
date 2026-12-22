@@ -1,0 +1,202 @@
+[
+  {
+    "label": "A",
+    "file": "design/round-2/knob/mockups/control-bar-b-s01-normal-t1-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/round-2/knob/mockups/control-bar-b-s01-normal-t2-level.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/round-2/knob/mockups/control-bar-b-s01-normal-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/round-2/knob/mockups/control-bar-b-s01-normal-t4-lime-violet.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/round-2/knob/mockups/control-bar-b-s01-normal-t5-neon-level.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/round-2/knob/mockups/control-bar-b-s02-light-locked-t1-mono.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/round-2/knob/mockups/control-bar-b-s02-light-locked-t2-level.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/round-2/knob/mockups/control-bar-b-s02-light-locked-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/round-2/knob/mockups/control-bar-b-s02-light-locked-t4-lime-violet.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/round-2/knob/mockups/control-bar-b-s02-light-locked-t5-neon-level.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/round-2/knob/mockups/control-bar-b-s03-deep-t1-mono.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/round-2/knob/mockups/control-bar-b-s03-deep-t2-level.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/round-2/knob/mockups/control-bar-b-s03-deep-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/round-2/knob/mockups/control-bar-b-s03-deep-t4-lime-violet.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/round-2/knob/mockups/control-bar-b-s03-deep-t5-neon-level.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/round-2/knob/mockups/control-bar-b-s04-unsaved-t1-mono.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/round-2/knob/mockups/control-bar-b-s04-unsaved-t2-level.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/round-2/knob/mockups/control-bar-b-s04-unsaved-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/round-2/knob/mockups/control-bar-b-s04-unsaved-t4-lime-violet.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/round-2/knob/mockups/control-bar-b-s04-unsaved-t5-neon-level.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/round-2/knob/mockups/control-bar-b-s05-saving-t1-mono.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/round-2/knob/mockups/control-bar-b-s05-saving-t2-level.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/round-2/knob/mockups/control-bar-b-s05-saving-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/round-2/knob/mockups/control-bar-b-s05-saving-t4-lime-violet.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/round-2/knob/mockups/control-bar-b-s05-saving-t5-neon-level.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/round-2/knob/mockups/control-bar-b-s06-perkey-t1-mono.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/round-2/knob/mockups/control-bar-b-s06-perkey-t2-level.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/round-2/knob/mockups/control-bar-b-s06-perkey-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/round-2/knob/mockups/control-bar-b-s06-perkey-t4-lime-violet.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/round-2/knob/mockups/control-bar-b-s06-perkey-t5-neon-level.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/round-2/knob/mockups/control-bar-b-s07-vendor-app-t1-mono.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/round-2/knob/mockups/control-bar-b-s07-vendor-app-t2-level.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/round-2/knob/mockups/control-bar-b-s07-vendor-app-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/round-2/knob/mockups/control-bar-b-s07-vendor-app-t4-lime-violet.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/round-2/knob/mockups/control-bar-b-s07-vendor-app-t5-neon-level.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/round-2/knob/mockups/control-bar-b-s08-not-connected-t1-mono.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/round-2/knob/mockups/control-bar-b-s08-not-connected-t2-level.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/round-2/knob/mockups/control-bar-b-s08-not-connected-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/round-2/knob/mockups/control-bar-b-s08-not-connected-t4-lime-violet.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/round-2/knob/mockups/control-bar-b-s08-not-connected-t5-neon-level.svg"
+  },
+  {
+    "label": "AO",
+    "file": "design/round-2/knob/mockups/control-bar-b-s09-not-applied-t1-mono.svg"
+  },
+  {
+    "label": "AP",
+    "file": "design/round-2/knob/mockups/control-bar-b-s09-not-applied-t2-level.svg"
+  },
+  {
+    "label": "AQ",
+    "file": "design/round-2/knob/mockups/control-bar-b-s09-not-applied-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AR",
+    "file": "design/round-2/knob/mockups/control-bar-b-s09-not-applied-t4-lime-violet.svg"
+  },
+  {
+    "label": "AS",
+    "file": "design/round-2/knob/mockups/control-bar-b-s09-not-applied-t5-neon-level.svg"
+  },
+  {
+    "label": "AT",
+    "file": "design/round-2/knob/mockups/control-bar-b-s10-unread-t1-mono.svg"
+  },
+  {
+    "label": "AU",
+    "file": "design/round-2/knob/mockups/control-bar-b-s10-unread-t2-level.svg"
+  },
+  {
+    "label": "AV",
+    "file": "design/round-2/knob/mockups/control-bar-b-s10-unread-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AW",
+    "file": "design/round-2/knob/mockups/control-bar-b-s10-unread-t4-lime-violet.svg"
+  },
+  {
+    "label": "AX",
+    "file": "design/round-2/knob/mockups/control-bar-b-s10-unread-t5-neon-level.svg"
+  }
+]

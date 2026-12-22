@@ -1,0 +1,222 @@
+[
+  {
+    "label": "A",
+    "file": "design/round-2/key/mockups/key-face-a-s01-keylock-on-t1-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/round-2/key/mockups/key-face-a-s01-keylock-on-t2-level.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/round-2/key/mockups/key-face-a-s01-keylock-on-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/round-2/key/mockups/key-face-a-s01-keylock-on-t4-lime-violet.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/round-2/key/mockups/key-face-a-s01-keylock-on-t5-neon-level.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/round-2/key/mockups/key-face-a-s02-keylock-off-t1-mono.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/round-2/key/mockups/key-face-a-s02-keylock-off-t2-level.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/round-2/key/mockups/key-face-a-s02-keylock-off-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/round-2/key/mockups/key-face-a-s02-keylock-off-t4-lime-violet.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/round-2/key/mockups/key-face-a-s02-keylock-off-t5-neon-level.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/round-2/key/mockups/key-face-a-s03-apc-1-5-active-t1-mono.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/round-2/key/mockups/key-face-a-s03-apc-1-5-active-t2-level.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/round-2/key/mockups/key-face-a-s03-apc-1-5-active-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/round-2/key/mockups/key-face-a-s03-apc-1-5-active-t4-lime-violet.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/round-2/key/mockups/key-face-a-s03-apc-1-5-active-t5-neon-level.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/round-2/key/mockups/key-face-a-s04-apc-2-2-active-t1-mono.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/round-2/key/mockups/key-face-a-s04-apc-2-2-active-t2-level.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/round-2/key/mockups/key-face-a-s04-apc-2-2-active-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/round-2/key/mockups/key-face-a-s04-apc-2-2-active-t4-lime-violet.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/round-2/key/mockups/key-face-a-s04-apc-2-2-active-t5-neon-level.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/round-2/key/mockups/key-face-a-s05-apc-3-0-active-t1-mono.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/round-2/key/mockups/key-face-a-s05-apc-3-0-active-t2-level.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/round-2/key/mockups/key-face-a-s05-apc-3-0-active-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/round-2/key/mockups/key-face-a-s05-apc-3-0-active-t4-lime-violet.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/round-2/key/mockups/key-face-a-s05-apc-3-0-active-t5-neon-level.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/round-2/key/mockups/key-face-a-s06-apc-inactive-t1-mono.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/round-2/key/mockups/key-face-a-s06-apc-inactive-t2-level.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/round-2/key/mockups/key-face-a-s06-apc-inactive-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/round-2/key/mockups/key-face-a-s06-apc-inactive-t4-lime-violet.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/round-2/key/mockups/key-face-a-s06-apc-inactive-t5-neon-level.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/round-2/key/mockups/key-face-a-s07-swap-on-t1-mono.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/round-2/key/mockups/key-face-a-s07-swap-on-t2-level.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/round-2/key/mockups/key-face-a-s07-swap-on-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/round-2/key/mockups/key-face-a-s07-swap-on-t4-lime-violet.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/round-2/key/mockups/key-face-a-s07-swap-on-t5-neon-level.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/round-2/key/mockups/key-face-a-s08-swap-off-t1-mono.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/round-2/key/mockups/key-face-a-s08-swap-off-t2-level.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/round-2/key/mockups/key-face-a-s08-swap-off-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/round-2/key/mockups/key-face-a-s08-swap-off-t4-lime-violet.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/round-2/key/mockups/key-face-a-s08-swap-off-t5-neon-level.svg"
+  },
+  {
+    "label": "AO",
+    "file": "design/round-2/key/mockups/key-face-a-s09-info-t1-mono.svg"
+  },
+  {
+    "label": "AP",
+    "file": "design/round-2/key/mockups/key-face-a-s09-info-t2-level.svg"
+  },
+  {
+    "label": "AQ",
+    "file": "design/round-2/key/mockups/key-face-a-s09-info-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AR",
+    "file": "design/round-2/key/mockups/key-face-a-s09-info-t4-lime-violet.svg"
+  },
+  {
+    "label": "AS",
+    "file": "design/round-2/key/mockups/key-face-a-s09-info-t5-neon-level.svg"
+  },
+  {
+    "label": "AT",
+    "file": "design/round-2/key/mockups/key-face-a-s10-vendor-app-t1-mono.svg"
+  },
+  {
+    "label": "AU",
+    "file": "design/round-2/key/mockups/key-face-a-s10-vendor-app-t2-level.svg"
+  },
+  {
+    "label": "AV",
+    "file": "design/round-2/key/mockups/key-face-a-s10-vendor-app-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "AW",
+    "file": "design/round-2/key/mockups/key-face-a-s10-vendor-app-t4-lime-violet.svg"
+  },
+  {
+    "label": "AX",
+    "file": "design/round-2/key/mockups/key-face-a-s10-vendor-app-t5-neon-level.svg"
+  },
+  {
+    "label": "AY",
+    "file": "design/round-2/key/mockups/key-face-a-s11-not-connected-t1-mono.svg"
+  },
+  {
+    "label": "AZ",
+    "file": "design/round-2/key/mockups/key-face-a-s11-not-connected-t2-level.svg"
+  },
+  {
+    "label": "BA",
+    "file": "design/round-2/key/mockups/key-face-a-s11-not-connected-t3-cyan-magenta.svg"
+  },
+  {
+    "label": "BB",
+    "file": "design/round-2/key/mockups/key-face-a-s11-not-connected-t4-lime-violet.svg"
+  },
+  {
+    "label": "BC",
+    "file": "design/round-2/key/mockups/key-face-a-s11-not-connected-t5-neon-level.svg"
+  }
+]

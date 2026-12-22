@@ -4,8 +4,20 @@
      the user's picks. Sheets live next to it in design/; plan.md will link this file; the state names become the
      states of data-model.md. -->
 
-Status: round 1 prepared on 2026-12-22, **nothing chosen yet**. Every sheet is a candidate set for the user. No
-Topre or REALFORCE logo is used; the keycap, padlock, keyboard and arrow shapes are drawn from scratch.
+Status: round 1 prepared on 2026-12-22; the user chose the icon family and both layouts on 2026-12-23; colour
+round 2 prepared on 2026-12-23, colour theme not chosen yet. No Topre or REALFORCE logo is used; the keycap,
+padlock, keyboard and arrow shapes are drawn from scratch.
+
+## Decisions
+
+| Date | Decision | Choice | Sheet and letters |
+|---|---|---|---|
+| 2026-12-23 | Icon family | **rounded** (12 px strokes, round ends) | icons round 1, column C, G, K, O, S, W, AA, AE, AI, AM, AQ |
+| 2026-12-23 | APC knob control bar | **layout B, depth ladder** | control bar round 1, layout B |
+| 2026-12-23 | Key faces | **layout A, icon and caption** | key faces round 1, layout A |
+| 2026-12-23 | Control-bar default theme | **mono** (white on black); the level theme stays a candidate as in round 1 | control bar round 2, column 1 |
+| open | Colour themes besides mono (level, cyan-magenta, lime-violet, neon-level, none) and the key treatment | waiting for the user | colour round 2 |
+| open | Category icon (56x56) | to draw from the rounded plugin icon | |
 
 Sheets are PNG renders of each folder's `sheet.html` (headless Chrome on the Windows host); open `sheet.html` for
 the same page in a browser. Letters run left to right, top to bottom; `labels.json` in each folder maps every
@@ -47,12 +59,12 @@ take the second colour in the duotone treatment.
 
 Not drawn yet: the 56x56 category icon (a simplified plugin icon, drawn after the family is chosen).
 
-Chosen: **(waiting for the user)**.
+Chosen on 2026-12-23: **rounded** (C, G, K, O, S, W, AA, AE, AI, AM, AQ), unchanged.
 
-Round 2 (colour, 2026-12-22): [design/colour-round-1/sheet.png](design/colour-round-1/sheet.png)
+Colour round 1 (2026-12-22): [design/colour-round-1/sheet.png](design/colour-round-1/sheet.png)
 
-Made from the **provisional** family `rounded` (picked only to show the treatments; the user's family choice
-replaces it). One row per icon, one column per treatment:
+Made from the family `rounded`, picked provisionally on 2026-12-22 and chosen by the user on 2026-12-23. One row
+per icon, one column per treatment:
 
 | Row | Icon | Accent (to accent2) | mono | flat | duotone | gradient | pastel | neon |
 |---|---|---|---|---|---|---|---|---|
@@ -73,7 +85,41 @@ use those hues, so a key's colour says its depth the way the vendor app does. Th
 colours were not checked (they are not in the manual or the Fn key sheet). Amber for the Key Lock avoids the red
 of 3.0 mm.
 
-Chosen: **(waiting for the user)**. Off state: **(waiting)**.
+Not chosen; superseded by colour round 2 below. Off state for inactive keys: the dim `off` treatment (row 7), not
+chosen yet.
+
+Colour round 2 (2026-12-23): [design/colour-round-2/sheet.png](design/colour-round-2/sheet.png)
+
+The chosen rounded icons in the candidate themes. One row per icon, one column per theme. The fluorescent themes
+are two-colour (the user liked fluorescent, multi-colour looks in earlier plugins) and glow; neon-level keeps the
+APC level colours.
+
+| Row | Icon | mono | level (duotone) | cyan-magenta (neon) | lime-violet (neon) | neon-level (neon) |
+|---|---|---|---|---|---|---|
+| 1 | plugin icon | A | B | C | D | E |
+| 2 | APC knob, actions-list icon | F | G | H | I | J |
+| 3 | APC 1.5 mm | K | L | M | N | O |
+| 4 | APC 2.2 mm | P | Q | R | S | T |
+| 5 | APC 3.0 mm | U | V | W | X | Y |
+| 6 | Key Lock on | Z | AA | AB | AC | AD |
+| 7 | Key Lock off | AE | AF | AG | AH | AI |
+| 8 | Caps / Ctrl swapped | AJ | AK | AL | AM | AN |
+| 9 | Caps / Ctrl normal | AO | AP | AQ | AR | AS |
+| 10 | device info | AT | AU | AV | AW | AX |
+| 11 | app-linked APC | AY | AZ | BA | BB | BC |
+
+| Theme | Lines | Accent parts (depth line, keyhole, swap arrows, info glyph) |
+|---|---|---|
+| mono | white on black | white |
+| level | white | APC #4c8dff / #34c759 / #ff4d4d (Topre's blue, green, red); Key Lock #f5a623; swap #22d3ee; others #60a5fa |
+| cyan-magenta | #00e5ff with a glow | #ff2bd6 |
+| lime-violet | #b8ff1f with a glow | #a66bff |
+| neon-level | #eef6ff with a glow | APC #3d8bff / #2bff88 / #ff3355 (fluorescent blue, green, red); Key Lock #ffb21f; swap #00e5ff; others #3d8bff |
+
+Option: cyan-magenta or lime-violet with the APC depth line in the level colours, as neon-level does, if the user
+wants the two-colour look and the level colours together.
+
+Chosen: **(waiting for the user)**.
 
 ## Control bar
 
@@ -116,12 +162,42 @@ themes offered as candidates for the `theme` setting:
 | Key Lock on | white | #f5a623 | #2dd4bf |
 | vendor app open, not connected, unread | #5a5a5a | #5a5a5a | #5a5a5a |
 
-Chosen layout: **(waiting for the user)**. Colour themes besides mono: **(waiting: level, accent, none)**.
+Chosen on 2026-12-23: **layout B (depth ladder)**. Default theme: **mono**. Colour themes besides mono: see
+round 2.
+
+Round 2 (colour themes for layout B, 2026-12-23):
+[design/control-bar-round-2-b/sheet.png](design/control-bar-round-2-b/sheet.png). One row per state, columns mono /
+level / cyan-magenta / lime-violet / neon-level. In the fluorescent themes the value and the lit rung glow; dimmed
+states (vendor app open, not connected, reading) have no glow.
+
+| Row | State (`design/round-2/states.json`) | mono | level | cyan-magenta | lime-violet | neon-level |
+|---|---|---|---|---|---|---|
+| 1 | `normal` (2.2 mm) | A | B | C | D | E |
+| 2 | `light-locked` (1.5 mm, Key Lock on) | F | G | H | I | J |
+| 3 | `deep` (3.0 mm) | K | L | M | N | O |
+| 4 | `unsaved` | P | Q | R | S | T |
+| 5 | `saving` | U | V | W | X | Y |
+| 6 | `perkey` | Z | AA | AB | AC | AD |
+| 7 | `vendor-app` | AE | AF | AG | AH | AI |
+| 8 | `not-connected` | AJ | AK | AL | AM | AN |
+| 9 | `not-applied` | AO | AP | AQ | AR | AS |
+| 10 | `unread` | AT | AU | AV | AW | AX |
+
+| Part | mono | level | cyan-magenta | lime-violet | neon-level |
+|---|---|---|---|---|---|
+| value at 1.5 / 2.2 / 3.0 mm | white | #4c8dff / #34c759 / #ff4d4d | #00e5ff | #b8ff1f | #3d8bff / #2bff88 / #ff3355 |
+| lit rung, status caption | white | as the value | #ff2bd6 | #a66bff | as the value |
+| unsaved marker, "UNSAVED", "NOT APPLIED" | white | #f5a623 | #ffe14d | #ff9f1c | #ffb21f |
+| Key Lock on | white | #f5a623 | #ff2bd6 | #a66bff | #ffb21f |
+| glow (blur radius) | none | none | 2 px | 2 px | 2 px |
+| vendor app, not connected, reading | #5a5a5a, no glow | same | same | same | same |
+
+Colour themes besides mono: **(waiting for the user)**.
 
 ## Key faces
 
 Mockups (144x144, 2026-12-22), one sheet per layout; one row per state, columns mono / level / accent; each cell
-also shows the 72x72 size. The icons are the provisional `rounded` family and follow the user's family choice.
+also shows the 72x72 size. The icons are the `rounded` family (chosen on 2026-12-23).
 
 - Layout A: [design/key-faces-round-1-a/sheet.png](design/key-faces-round-1-a/sheet.png)
 - Layout B: [design/key-faces-round-1-b/sheet.png](design/key-faces-round-1-b/sheet.png)
@@ -145,17 +221,36 @@ also shows the 72x72 size. The icons are the provisional `rounded` family and fo
 | 8 | `vendor-app` (shown on the Key Lock key) | V | W | X |
 | 9 | `not-connected` | Y | Z | AA |
 
-Chosen layout: **(waiting for the user)**.
+Chosen on 2026-12-23: **layout A (icon and caption)**.
+
+Round 2 (colour themes for layout A, 2026-12-23):
+[design/key-faces-round-2-a/sheet.png](design/key-faces-round-2-a/sheet.png). One row per state, columns mono /
+level / cyan-magenta / lime-violet / neon-level (the same themes as the control bar). The icon and caption take
+the first colour, the accent parts the second; inactive and stood-down keys are grey without a glow.
+
+| Row | State (`design/round-2/key-states.json`) | mono | level | cyan-magenta | lime-violet | neon-level |
+|---|---|---|---|---|---|---|
+| 1 | `keylock-on` | A | B | C | D | E |
+| 2 | `keylock-off` | F | G | H | I | J |
+| 3 | `apc-1-5-active` | K | L | M | N | O |
+| 4 | `apc-2-2-active` | P | Q | R | S | T |
+| 5 | `apc-3-0-active` | U | V | W | X | Y |
+| 6 | `apc-inactive` | Z | AA | AB | AC | AD |
+| 7 | `swap-on` | AE | AF | AG | AH | AI |
+| 8 | `swap-off` | AJ | AK | AL | AM | AN |
+| 9 | `info` (sample model code) | AO | AP | AQ | AR | AS |
+| 10 | `vendor-app` | AT | AU | AV | AW | AX |
+| 11 | `not-connected` | AY | AZ | BA | BB | BC |
 
 ## Questions for the user
 
-1. Icon family: outline, filled, rounded or keycap (letters in the icon table), and any mix ("rounded, but the
-   swap arrows from outline").
-2. Colour treatment for the keys (letters in the colour table), and whether the APC icons should use Topre's
-   blue / green / red.
-3. Control-bar layout: A, B or C.
-4. Colour themes to offer besides mono: level, accent, both or none.
-5. Key-face layout: A, B or C.
+Answered on 2026-12-23: the icon family (rounded), the control-bar layout (B), the key-face layout (A), mono as
+the default. Still open:
+
+1. Colour themes to offer besides mono for the control bar and the keys: level, cyan-magenta, lime-violet,
+   neon-level, several, or none (letters in the round-2 tables).
+2. For the two-colour fluorescent themes: keep their own accent for the APC depth line, or use the level colours
+   there (as neon-level does).
 
 ## Regenerating
 
@@ -178,5 +273,10 @@ Run from the repository root; `<skill>` is the folder of the building-streamdock
 - PNGs of the sheets: the PNG renderer (`@resvg/resvg-js`) is not installed, so `sheet --png` was not used; each
   `sheet.html` was screenshotted with headless Chrome at the page's own size
   (`chrome --headless=new --hide-scrollbars --window-size=<w>,<h> --screenshot=sheet.png sheet.html`).
-- Mockups in `design/knob/mockups/` and `design/key/mockups/` are generated and not committed.
+- Colour round 2 (treatments, round-2 templates and states, mockups and the three sheets):
+  `bash design/scripts/colour-round-2.sh <skill>`; it runs `node design/scripts/gen-round-2.mjs .`, which writes
+  `design/round-2/control-bar-b.svg`, `states.json`, `key-face-a.svg` and `key-states.json`, and writes the
+  treatments to `design/colour-round-2/` with the sheet order in `design/colour-round-2/sheet-order.txt`. Render
+  the PNGs as above.
+- Mockups (`design/**/mockups/`) are generated and not committed.
 - Device pictures will be rendered by the plugin's renderer (step 12) to match the chosen mockups.

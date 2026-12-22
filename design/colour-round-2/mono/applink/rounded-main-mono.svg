@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+
+<rect width="144" height="144" fill="#000000"/>
+<g color="#ffffff" transform="translate(0 0) scale(1)">
+
+  <g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="20" y="20" width="72" height="54" rx="10"/>
+    <path d="M20 36H92"/>
+    <path d="M86 92H114L122 116H78Z"/>
+    <path class="accent" stroke="#ffffff" d="M52 86V98Q52 104 58 104H64" color="#ffffff"/>
+    <polyline class="accent" stroke="#ffffff" points="58 112 66 104 58 96" color="#ffffff"/>
+  </g>
+
+</g>
+</svg>

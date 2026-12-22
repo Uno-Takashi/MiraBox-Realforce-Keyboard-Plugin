@@ -1,0 +1,203 @@
+{
+  "description": "Colour round 2 for key-face layout A, same themes as states.json in this folder. tone colours the icon's accent parts (the lit depth line, the keyhole, the swap arrows, the info glyph); valueTone (default value) the icon and the caption. Sample values only.",
+  "themes": {
+    "mono": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "offline": "#5a5a5a",
+      "glow": "0",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "l15": "#ffffff",
+      "l22": "#ffffff",
+      "l30": "#ffffff",
+      "lock": "#ffffff",
+      "swap": "#ffffff",
+      "info": "#ffffff"
+    },
+    "level": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "offline": "#5a5a5a",
+      "glow": "0",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "l15": "#4c8dff",
+      "l22": "#34c759",
+      "l30": "#ff4d4d",
+      "lock": "#f5a623",
+      "swap": "#22d3ee",
+      "info": "#60a5fa"
+    },
+    "cyan-magenta": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "offline": "#5a5a5a",
+      "glow": "2",
+      "value": "#00e5ff",
+      "neutral": "#00e5ff",
+      "l15": "#ff2bd6",
+      "l22": "#ff2bd6",
+      "l30": "#ff2bd6",
+      "lock": "#ff2bd6",
+      "swap": "#ff2bd6",
+      "info": "#ff2bd6"
+    },
+    "lime-violet": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "offline": "#5a5a5a",
+      "glow": "2",
+      "value": "#b8ff1f",
+      "neutral": "#b8ff1f",
+      "l15": "#a66bff",
+      "l22": "#a66bff",
+      "l30": "#a66bff",
+      "lock": "#a66bff",
+      "swap": "#a66bff",
+      "info": "#a66bff"
+    },
+    "neon-level": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "offline": "#5a5a5a",
+      "glow": "2",
+      "value": "#eef6ff",
+      "neutral": "#eef6ff",
+      "l15": "#3d8bff",
+      "l22": "#2bff88",
+      "l30": "#ff3355",
+      "lock": "#ffb21f",
+      "swap": "#00e5ff",
+      "info": "#3d8bff"
+    }
+  },
+  "states": [
+    {
+      "name": "keylock-on",
+      "tone": "lock",
+      "flags": {
+        "ic_lock": true
+      },
+      "values": {
+        "caption": "LOCKED"
+      }
+    },
+    {
+      "name": "keylock-off",
+      "tone": "neutral",
+      "flags": {
+        "ic_unlock": true
+      },
+      "values": {
+        "caption": "UNLOCKED"
+      }
+    },
+    {
+      "name": "apc-1-5-active",
+      "tone": "l15",
+      "flags": {
+        "ic_apc15": true
+      },
+      "values": {
+        "caption": "1.5 mm"
+      }
+    },
+    {
+      "name": "apc-2-2-active",
+      "tone": "l22",
+      "flags": {
+        "ic_apc22": true
+      },
+      "values": {
+        "caption": "2.2 mm"
+      }
+    },
+    {
+      "name": "apc-3-0-active",
+      "tone": "l30",
+      "flags": {
+        "ic_apc30": true
+      },
+      "values": {
+        "caption": "3.0 mm"
+      }
+    },
+    {
+      "name": "apc-inactive",
+      "tone": "faded",
+      "valueTone": "faded",
+      "flags": {
+        "ic_apc22": true,
+        "dimmed": true
+      },
+      "values": {
+        "caption": "2.2 mm"
+      }
+    },
+    {
+      "name": "swap-on",
+      "tone": "swap",
+      "flags": {
+        "ic_swap": true
+      },
+      "values": {
+        "caption": "SWAPPED"
+      }
+    },
+    {
+      "name": "swap-off",
+      "tone": "neutral",
+      "flags": {
+        "ic_noswap": true
+      },
+      "values": {
+        "caption": "NORMAL"
+      }
+    },
+    {
+      "name": "info",
+      "tone": "info",
+      "flags": {
+        "ic_info": true
+      },
+      "values": {
+        "caption": "AGAZ05"
+      }
+    },
+    {
+      "name": "vendor-app",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "ic_lock": true,
+        "dimmed": true
+      },
+      "values": {
+        "caption": "VENDOR APP"
+      }
+    },
+    {
+      "name": "not-connected",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "ic_lock": true,
+        "dimmed": true
+      },
+      "values": {
+        "caption": "NO KEYBOARD"
+      }
+    }
+  ]
+}

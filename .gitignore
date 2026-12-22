@@ -32,5 +32,4 @@ htmlcov/
 python-coverage-comment-action.txt
 
 # Control-bar and key-face mockups (svg-tools.mjs mockup output; regenerate with the commands in specs/*/design.md)
-design/knob/mockups/
-design/key/mockups/
+design/**/mockups/
