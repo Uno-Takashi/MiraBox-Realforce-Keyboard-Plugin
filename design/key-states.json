@@ -1,0 +1,171 @@
+{
+  "description": "Key-face states (svg-tools.mjs mockup, 144x144). Themes as in states.json; tone colours the icon's accent parts and the detail line, valueTone the icon and the large text. Flags ic_* pick the icon, active shows the corner dot of layout B, stale its cross. Sample values only: the model code and firmware are not read yet.",
+  "themes": {
+    "mono": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "offline": "#5a5a5a",
+      "l15": "#ffffff",
+      "lock": "#ffffff",
+      "swap": "#ffffff",
+      "info": "#ffffff"
+    },
+    "level": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "offline": "#5a5a5a",
+      "l15": "#4c8dff",
+      "lock": "#f5a623",
+      "swap": "#22d3ee",
+      "info": "#60a5fa"
+    },
+    "accent": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "offline": "#5a5a5a",
+      "l15": "#2dd4bf",
+      "lock": "#2dd4bf",
+      "swap": "#2dd4bf",
+      "info": "#2dd4bf"
+    }
+  },
+  "states": [
+    {
+      "name": "keylock-on",
+      "tone": "lock",
+      "flags": {
+        "ic_lock": true,
+        "active": true
+      },
+      "values": {
+        "label": "KEY LOCK",
+        "value": "ON",
+        "sub": "LOCKED",
+        "caption": "LOCKED"
+      }
+    },
+    {
+      "name": "keylock-off",
+      "tone": "neutral",
+      "flags": {
+        "ic_unlock": true
+      },
+      "values": {
+        "label": "KEY LOCK",
+        "value": "OFF",
+        "sub": "UNLOCKED",
+        "caption": "UNLOCKED"
+      }
+    },
+    {
+      "name": "apc-fav-active",
+      "tone": "l15",
+      "flags": {
+        "ic_apc15": true,
+        "active": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "1.5",
+        "sub": "mm  ACTIVE",
+        "caption": "1.5 mm"
+      }
+    },
+    {
+      "name": "apc-fav-inactive",
+      "tone": "faded",
+      "valueTone": "faded",
+      "flags": {
+        "ic_apc22": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "2.2",
+        "sub": "mm",
+        "caption": "2.2 mm"
+      }
+    },
+    {
+      "name": "swap-on",
+      "tone": "swap",
+      "flags": {
+        "ic_swap": true,
+        "active": true
+      },
+      "values": {
+        "label": "CAPS / CTRL",
+        "value": "ON",
+        "sub": "SWAPPED",
+        "caption": "SWAPPED"
+      }
+    },
+    {
+      "name": "swap-off",
+      "tone": "neutral",
+      "flags": {
+        "ic_noswap": true
+      },
+      "values": {
+        "label": "CAPS / CTRL",
+        "value": "OFF",
+        "sub": "NORMAL",
+        "caption": "NORMAL"
+      }
+    },
+    {
+      "name": "info",
+      "tone": "info",
+      "flags": {
+        "ic_info": true
+      },
+      "values": {
+        "label": "KEYBOARD",
+        "value": "R2A",
+        "sub": "AGAZ05  FW --",
+        "caption": "AGAZ05"
+      }
+    },
+    {
+      "name": "vendor-app",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "ic_lock": true,
+        "stale": true
+      },
+      "values": {
+        "label": "KEY LOCK",
+        "value": "--",
+        "sub": "VENDOR APP",
+        "caption": "VENDOR APP"
+      }
+    },
+    {
+      "name": "not-connected",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "ic_lock": true,
+        "stale": true
+      },
+      "values": {
+        "label": "KEY LOCK",
+        "value": "--",
+        "sub": "NOT CONNECTED",
+        "caption": "NO KEYBOARD"
+      }
+    }
+  ]
+}

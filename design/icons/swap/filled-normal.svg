@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <path fill="currentColor" fill-rule="evenodd" d="M28 22H56A10 10 0 0 1 66 32V60A10 10 0 0 1 56 70H28A10 10 0 0 1 18 60V32A10 10 0 0 1 28 22ZM42 32L55 46H29ZM33 51H51V58H33Z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M88 22H116A10 10 0 0 1 126 32V60A10 10 0 0 1 116 70H88A10 10 0 0 1 78 60V32A10 10 0 0 1 88 22ZM88 54L102 38L116 54L110 59L102 50L94 59Z"/>
+  <path class="accent" fill="none" stroke="currentColor" stroke-width="10" d="M42 80L42 106"/>
+  <path class="accent" fill="currentColor" d="M31 106L42 122L53 106Z"/>
+  <path class="accent" fill="none" stroke="currentColor" stroke-width="10" d="M102 80L102 106"/>
+  <path class="accent" fill="currentColor" d="M91 106L102 122L113 106Z"/>
+</svg>

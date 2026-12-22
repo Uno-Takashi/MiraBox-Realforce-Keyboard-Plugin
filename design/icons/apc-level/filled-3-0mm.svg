@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <path fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" d="M46 18H98L110 48H34Z"/>
+  <path fill="currentColor" d="M24 75H38A2 2 0 0 1 40 77V83A2 2 0 0 1 38 85H24A2 2 0 0 1 22 83V77A2 2 0 0 1 24 75ZM106 75H120A2 2 0 0 1 122 77V83A2 2 0 0 1 120 85H106A2 2 0 0 1 104 83V77A2 2 0 0 1 106 75Z"/>
+  <path fill="currentColor" d="M24 97H38A2 2 0 0 1 40 99V105A2 2 0 0 1 38 107H24A2 2 0 0 1 22 105V99A2 2 0 0 1 24 97ZM106 97H120A2 2 0 0 1 122 99V105A2 2 0 0 1 120 107H106A2 2 0 0 1 104 105V99A2 2 0 0 1 106 97Z"/>
+  <path class="accent" fill="currentColor" d="M25 118H119A3 3 0 0 1 122 121V127A3 3 0 0 1 119 130H25A3 3 0 0 1 22 127V121A3 3 0 0 1 25 118Z"/>
+  <path fill="currentColor" d="M66 56H78V98H66Z"/>
+  <path fill="currentColor" d="M58 98H86L72 114Z"/>
+</svg>

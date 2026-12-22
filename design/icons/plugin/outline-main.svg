@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="18" y="34" width="108" height="76" rx="6"/>
+    <circle cx="40" cy="56" r="4.5" fill="currentColor" stroke="none"/>
+    <circle cx="56" cy="56" r="4.5" fill="currentColor" stroke="none"/>
+    <circle cx="72" cy="56" r="4.5" fill="currentColor" stroke="none"/>
+    <circle cx="88" cy="56" r="4.5" fill="currentColor" stroke="none"/>
+    <circle class="accent" cx="104" cy="56" r="6" fill="currentColor" stroke="none"/>
+    <circle cx="40" cy="72" r="4.5" fill="currentColor" stroke="none"/>
+    <circle cx="56" cy="72" r="4.5" fill="currentColor" stroke="none"/>
+    <circle cx="72" cy="72" r="4.5" fill="currentColor" stroke="none"/>
+    <circle cx="88" cy="72" r="4.5" fill="currentColor" stroke="none"/>
+    <circle cx="104" cy="72" r="4.5" fill="currentColor" stroke="none"/>
+    <path d="M52 90H92"/>
+  </g>
+</svg>

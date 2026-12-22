@@ -86,6 +86,7 @@ Windows Python (3.11.9 is installed; hidapi is not), or using a uv-managed Pytho
 | Write risks | Factory reset (`0x03`) and bootloader / firmware transfer (`0xE0`-`0xE3`) exist: never sent. Saves write flash: only on an explicit press, at most once per 10 s. Every setting changed can be restored on the keyboard (APC key, Fn+F12, Fn+F11) | toprelinux `protocol.py`, `firmware.py`; Fn sheet | 2026-12-22 |
 | App-linked APC | Stream Dock's `ApplicationsToMonitor` is a fixed list in `manifest.json` (read only at Stream Dock's start) and reports only start and quit (`applicationDidLaunch` / `applicationDidTerminate`, upstream-only, not verified on the device). A list the user edits and "the application in front" need the plugin's own watch of the foreground application (a Windows API call about once a second; macOS later) | skill `references/manifest.md`, `references/protocol.md` | 2026-12-22 |
 | Rapid trigger, analog depth, Dual-APC | Not on the R2: three fixed points (1.5 / 2.2 / 3.0 mm) for all keys or per key | User's Manual section 3; TopreRT | 2026-12-22 |
+| Defaults and colours of the APC levels | Batch (all keys) default 2.2 mm; per-key default 1.5 mm. Topre's software shows 1.5 mm in blue, 2.2 mm in green, 3.0 mm in red (used as a colour idea in `design.md`). The keyboard's own APC indicator colours are not in the manual or the Fn key sheet: not checked | User's Manual section 3 | 2026-12-22 |
 
 ### The protocol as far as it is known (for `contracts/` and `docs/protocol.md` later)
 

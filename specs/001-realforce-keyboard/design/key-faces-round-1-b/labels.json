@@ -1,0 +1,110 @@
+[
+  {
+    "label": "A",
+    "file": "design/key/mockups/key-face-b-s01-keylock-on-t1-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/key/mockups/key-face-b-s01-keylock-on-t2-level.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/key/mockups/key-face-b-s01-keylock-on-t3-accent.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/key/mockups/key-face-b-s02-keylock-off-t1-mono.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/key/mockups/key-face-b-s02-keylock-off-t2-level.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/key/mockups/key-face-b-s02-keylock-off-t3-accent.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/key/mockups/key-face-b-s03-apc-fav-active-t1-mono.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/key/mockups/key-face-b-s03-apc-fav-active-t2-level.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/key/mockups/key-face-b-s03-apc-fav-active-t3-accent.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/key/mockups/key-face-b-s04-apc-fav-inactive-t1-mono.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/key/mockups/key-face-b-s04-apc-fav-inactive-t2-level.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/key/mockups/key-face-b-s04-apc-fav-inactive-t3-accent.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/key/mockups/key-face-b-s05-swap-on-t1-mono.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/key/mockups/key-face-b-s05-swap-on-t2-level.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/key/mockups/key-face-b-s05-swap-on-t3-accent.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/key/mockups/key-face-b-s06-swap-off-t1-mono.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/key/mockups/key-face-b-s06-swap-off-t2-level.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/key/mockups/key-face-b-s06-swap-off-t3-accent.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/key/mockups/key-face-b-s07-info-t1-mono.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/key/mockups/key-face-b-s07-info-t2-level.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/key/mockups/key-face-b-s07-info-t3-accent.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/key/mockups/key-face-b-s08-vendor-app-t1-mono.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/key/mockups/key-face-b-s08-vendor-app-t2-level.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/key/mockups/key-face-b-s08-vendor-app-t3-accent.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/key/mockups/key-face-b-s09-not-connected-t1-mono.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/key/mockups/key-face-b-s09-not-connected-t2-level.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/key/mockups/key-face-b-s09-not-connected-t3-accent.svg"
+  }
+]

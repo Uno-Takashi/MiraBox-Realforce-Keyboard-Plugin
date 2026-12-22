@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+<defs><linearGradient id="sdt-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="144" y2="144"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>
+<rect width="144" height="144" fill="#111418"/>
+<g color="#ffffff" transform="translate(0 0) scale(1)">
+
+  <g fill="none" stroke="url(#sdt-gradient)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="20" y="22" width="44" height="44" rx="12"/>
+    <rect x="80" y="22" width="44" height="44" rx="12"/>
+    <path fill="url(#sdt-gradient)" stroke="none" d="M42 32L54 45H30ZM33 50H51V56H33Z"/>
+    <polyline stroke-width="8" points="90 50 102 37 114 50"/>
+    <path class="accent" stroke="url(#sdt-gradient)" d="M42 80L102 118"/>
+    <polyline class="accent" stroke="url(#sdt-gradient)" points="88.74 120.25 102 118 98.37 105.05"/>
+    <path class="accent" stroke="url(#sdt-gradient)" d="M102 80L42 118"/>
+    <polyline class="accent" stroke="url(#sdt-gradient)" points="45.63 105.05 42 118 55.26 120.25"/>
+  </g>
+
+</g>
+</svg>

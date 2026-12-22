@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="20" y="22" width="44" height="44" rx="6"/>
+    <rect x="80" y="22" width="44" height="44" rx="6"/>
+    <path fill="currentColor" stroke="none" d="M42 32L54 45H30ZM33 50H51V56H33Z"/>
+    <polyline stroke-width="7" points="90 50 102 37 114 50"/>
+    <path class="accent" stroke="currentColor" d="M42 80L102 118"/>
+    <polyline class="accent" stroke="currentColor" points="88.74 120.25 102 118 98.37 105.05"/>
+    <path class="accent" stroke="currentColor" d="M102 80L42 118"/>
+    <polyline class="accent" stroke="currentColor" points="45.63 105.05 42 118 55.26 120.25"/>
+  </g>
+</svg>
