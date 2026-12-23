@@ -26,10 +26,10 @@ import time
 from pathlib import Path
 from typing import Any, TextIO
 
+from ... import library
 from ...application.keyboard import Keyboard
 from ...domain.errors import InvalidValue, KeyboardError, TooSoon, VendorAppRunning
 from ...domain.settings import KeyboardState
-from ... import library
 
 LAST_SAVE_FILE = "realforce-keyboard-last-save"
 STATE_DIR_ENV = "REALFORCE_KEYBOARD_STATE_DIR"
