@@ -198,3 +198,21 @@ is sent to the real keyboard in any of these phases; T050 is the first time, wit
 ## Phase 10: Convergence
 
 - [x] T052 CRITICAL: keep the vendor-software watch running while the keyboard handle is open, even when no control is visible, so the plugin closes the keyboard when REALFORCE CONNECT starts; stop the watch once the handle is closed, and never poll without a visible control, in `src/realforce_keyboard/application/monitor.py` with tests in `tests/application/test_monitor.py`, per Constitution I and FR-010, FR-014 (contradicts)
+
+---
+
+## Phase 11: Review fixes (PR #1, independent review)
+
+- [x] T053 Drop a pending save when the write before it fails, refuse a save that is no longer writable, and record the save time when `0x04` is sent, in `src/realforce_keyboard/application/monitor.py` (review 1)
+- [x] T054 Check and record every save at the transport choke point, process-wide and shared with the command line through a file, before the frame is sent, in `src/realforce_keyboard/adapters/hid/transport.py` and `adapters/cli/app.py` (review 2)
+- [x] T055 Block every write and save while the APC code is neither a level nor per-key mode, in `application/monitor.py` (`View.writable`) and `application/keyboard.py` (review 3)
+- [x] T056 Close a keyboard opened while no control is subscribed and never poll without one, in `application/monitor.py` (review 4)
+- [x] T057 Require interface 2 (or -1) with the vendor usage, and re-enumerate before opening, in `domain/gate.py` and `adapters/hid/gateway.py` (review 5)
+- [x] T058 Accept only scenario names with `--simulator`, in `adapters/cli/app.py` (review 6)
+- [x] T059 Stand down at once after the info key starts REALFORCE CONNECT (10 s grace), in `application/monitor.py` and `adapters/streamdock/actions/keys.py` (review 7)
+- [x] T060 Treat an unreadable process list as running and an access-denied mutex as existing, in `adapters/vendor/windows.py` and `windows_api.py` (review 8)
+- [x] T061 Decode the model code up to the first control byte and treat an undecodable answer as an unknown model, in `domain/settings.py` (review 9)
+- [x] T062 Add `--self-test` to the plugin binary (loads hid, Pillow, websocket-client and the Windows watch; touches no device) and run it in `scripts/exe_smoke.py` (review 10)
+- [x] T063 Pin `hidapi==0.16.0` in `docs/hardware-check.md` and `docs/development.md` (review 11)
+- [x] T064 Correct the padding source in `docs/protocol.md` and the device-info timing in `README.md` (review 12)
+

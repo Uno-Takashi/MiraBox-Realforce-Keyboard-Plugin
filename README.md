@@ -87,8 +87,8 @@ Only after the hardware check ([docs/hardware-check.md](docs/hardware-check.md))
 
 The keyboard has a vendor HID interface (interface 2, usage page `FF00`). The plugin opens only that interface and
 sends 64-byte requests `AA AA <command> 00 <length> <payload>`, answered by `55 55 <command> <status> ...`. It
-reads the device info, the actuation point, the Key Lock and the swap every 5 seconds while one of its controls is
-visible, and writes only what you ask for, reading each change back. The commands and their sources are in
+reads the device info when it connects, then the actuation point, the Key Lock and the swap every 5 seconds while
+one of its controls is visible, and writes only what you ask for, reading each change back. The commands and their sources are in
 [docs/protocol.md](docs/protocol.md).
 
 ## Command line

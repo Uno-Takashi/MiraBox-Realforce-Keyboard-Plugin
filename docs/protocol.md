@@ -18,12 +18,14 @@ recorded here.
 |---|---|---|
 | USB | `0853:0140`, "REALFORCE 112JP" (R2A / R2SA 112-key JIS with APC), no serial number | the user's PC (`Get-PnpDevice`, 2026-12-22) |
 | Interfaces | 0 keyboard (usage page `0x0001` usage `0x06`), 1 multimedia (`0x000C`), **2 vendor (`0xFF00` usage `0x01`)** | the user's PC |
-| Opened | only interface 2 (`domain/gate.open_verdict`; on Linux, where hidapi reports usage 0, interface 2 decides) | this project |
-| Output report | 64 bytes, no report ID (hidapi writes 65: `0x00` first) | rf_rgb, toprelinux |
+| Opened | only interface 2 with usage page `0xFF00` usage `0x01` (`domain/gate.open_verdict`; interface `-1` when a platform reports none; on Linux, where hidapi reports usage 0, interface 2 decides); `connect` enumerates again and opens only a path that passes | this project |
+| Output report | 64 bytes, zero padded, no report ID (hidapi writes 65: `0x00` first) | toprelinux (rf_rgb sends short, unpadded transfers to interface 0 of the R2 RGB `013A`) |
 | Input report | 64 bytes, answers start `55 55` | toprelinux |
 | Handle | kept open while the plugin runs; closed when REALFORCE CONNECT starts, a transfer fails or the plugin stops | this project (research.md, plan decisions) |
 | Requests | one at a time for the whole process; queued input reports drained first; reads tried 3 times, writes once | this project |
 | Timeouts | 0.3 s per answer, 1.5 s for device info and save (toprelinux: 120 ms and 1200 ms) | this project |
+| Saves | at most one per 10 s for the whole machine: checked in `Transport.send` (the one choke point), recorded before the frame is sent (a lost answer still counts), shared by the plugin and the command line through `realforce-keyboard-last-save` in the temporary folder (`REALFORCE_KEYBOARD_STATE_DIR`) | this project |
+| Device info | the model code ends at the first byte below `0x20` (toprelinux); an answer that cannot be decoded is an unknown model: reads allowed, writes refused | this project |
 
 ### Request frame (after the report ID)
 

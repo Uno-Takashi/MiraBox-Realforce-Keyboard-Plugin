@@ -93,7 +93,7 @@ typo never reaches the real keyboard. The skill's fake Stream Dock also works:
 ## Talking to the real keyboard
 
 Only with the user present and agreeing, in the order of [hardware-check.md](hardware-check.md). WSL cannot see USB
-devices: the command line runs on the Windows side (`uv.exe run --no-project --python 3.12 --with hidapi python
+devices: the command line runs on the Windows side (`uv.exe run --no-project --python 3.12 --with hidapi==0.16.0 python
 cli.py ...` in a copy of the repository). Never run the command line without `--simulator` otherwise, and never
 start, stop or configure REALFORCE CONNECT for a test.
 

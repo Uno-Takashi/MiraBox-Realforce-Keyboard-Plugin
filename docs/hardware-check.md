@@ -30,11 +30,11 @@ git clone ~/MiraBox-Realforce-Keyboard-Plugin /mnt/c/Users/<you>/realforce-check
 ```powershell
 # in PowerShell: uv downloads hidapi (and Python 3.12 if needed) into its cache - this is the install
 cd $env:USERPROFILE\realforce-check
-uv run --no-project --python 3.12 --with hidapi python cli.py list
+uv run --no-project --python 3.12 --with hidapi==0.16.0 python cli.py list
 ```
 
 Expected: one line `0140-xxxxxxxx  REALFORCE 112JP`. **Nothing is opened or sent** by `list` (it only enumerates).
-Every later command is `uv run --no-project --python 3.12 --with hidapi python cli.py <command>` (below: `cli.py
+Every later command is `uv run --no-project --python 3.12 --with hidapi==0.16.0 python cli.py <command>` (below: `cli.py
 <command>`).
 
 ## 2. The first read: device info (sends `0x02` only)

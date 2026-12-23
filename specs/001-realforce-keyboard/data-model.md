@@ -61,7 +61,7 @@ What every control is drawn from; one view for the whole keyboard, shared by all
 | `wait` | bool | a save press was refused by the 10 s limit (shown 2 s) |
 | `not_applied` | bool | the last change did not stick or was refused; cleared by the next successful change; writes stay blocked until the next successful read |
 | `armed` | bool | per-key mode: the knob was turned once; a second detent within 3 s sets all keys |
-| `writable` | bool | connected, the model code known, writes not blocked |
+| `writable` | bool | connected, the model code known, writes not blocked, and the APC code a level or per-key mode |
 | `model_known` | bool | the device-info model code is in the table (otherwise reads work, writes are refused and the info key says "unknown model") |
 
 ## Picture view models (adapters/render)
@@ -83,17 +83,17 @@ Control bar (APC knob); names as in `design/round-2/states.json`:
 | `unread` | appeared, nothing read yet | the first read | `--`, "READING", dimmed |
 | `normal` (`light`, `deep` by level) | a read succeeded | | the level, the lit rung, the Key Lock glyph (`light-locked` when on) |
 | `unsaved` | a change was applied and read back | a save succeeds, or the keyboard is found again after an unplug | marker and "UNSAVED" |
-| `saving` | knob press or save key with something unsaved | the save answer (or its failure) | "SAVING..." |
+| `saving` | knob press or save key with something unsaved | the save answer (or its failure); dropped when the write before it fails | "SAVING..." |
 | `wait` | a save press within 10 s of the last save | after 2 s | "WAIT" |
 | `armed` | per-key mode and one detent | a second detent within 3 s (sets 2.2 mm, then steps as usual), or 3 s pass | "TURN AGAIN" |
 | `perkey` | the APC read says per-key mode | | "Per key", no rung lit |
 | `not-applied` | a write's read-back differs, or the keyboard refused it | the next successful change | the real value, "NOT APPLIED", `showAlert` |
-| `vendor-app` | REALFORCE CONNECT runs | it quits (then a fresh read) | the last value dimmed, "VENDOR APP OPEN" |
+| `vendor-app` | REALFORCE CONNECT runs, or the info key just started it (10 s grace before the watch must confirm) | it quits (then a fresh read) | the last value dimmed, "VENDOR APP OPEN" |
 | `not-connected` | discovery finds no keyboard, or a transfer fails | the keyboard is found again (then a fresh read) | the last value dimmed, "NOT CONNECTED" |
 | `unsupported` | discovery finds only other Topre devices | a supported keyboard is found | dimmed, "UNSUPPORTED" (the info key names the product) |
 | read error | a read gave an unexpected answer (writes blocked) | the next good read | the last values, "READ ERROR" |
 | unknown model | the device-info model code is not in the table (reads only) | | "UNKNOWN MODEL" (knob and info key) |
-| unknown APC | the APC code is neither a level nor per-key mode (writes from the knob refused) | a known code | `--`, "UNKNOWN APC" |
+| unknown APC | the APC code is neither a level nor per-key mode (every write and save refused) | a known code | `--`, "UNKNOWN APC" |
 
 Keys (layout A), names as in `design/round-2/key-states.json`: `keylock-on` / `keylock-off`, `apc-1-5-active` /
 `apc-2-2-active` / `apc-3-0-active` / `apc-inactive` (the key's level is not the keyboard's), `swap-on` /
