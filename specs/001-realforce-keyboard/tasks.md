@@ -225,3 +225,10 @@ is sent to the real keyboard in any of these phases; T050 is the first time, wit
 - [x] T069 Refuse `--scenario` without `--simulator`, in `adapters/cli/app.py` (re-review 5)
 - [x] T070 Correct `application/keyboard.py`, `contracts/realforce-hid.md` and `docs/protocol.md` on the save guard and the model codes (re-review 6)
 
+## Phase 13: Third-review fixes (PR #1)
+
+- [x] T071 Patch `Path.home` instead of HOME in the per-user folder test, so it passes on Windows (USERPROFILE), in `tests/adapters/hid/test_transport.py` (third review 1)
+- [x] T072 Restart the save interval from now once when the record is from the future (write now, then TooSoon), in `src/realforce_keyboard/adapters/hid/transport.py` (third review 2)
+- [x] T073 Write the save record atomically under a lock file, and count a damaged record from its modification time, in `adapters/hid/transport.py` (third review 3)
+- [x] T074 Show "NOT APPLIED" after a refused or unanswered save, in `application/monitor.py`, with the state in `data-model.md` and the HID contract (third review 4)
+
