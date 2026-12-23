@@ -14,6 +14,7 @@ left out a module the plugin loads at run time.
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,6 +30,14 @@ def main() -> int:
     if not exe.exists():
         print(f"{exe} not found: build it first (uv run pyinstaller --noconfirm main.spec)", file=sys.stderr)
         return 2
+
+    # The native modules load in the frozen binary (hid, Pillow's font, websocket-client, the Windows watch's ctypes
+    # declarations); nothing is enumerated or opened. The windowed Windows binary has no console: the exit code tells.
+    result = subprocess.run([str(exe), "--self-test"], cwd=exe.parent, capture_output=True, text=True, timeout=120)
+    if result.returncode != 0:
+        print(f"self-test failed ({result.returncode}): {result.stdout}{result.stderr}", file=sys.stderr)
+        return 1
+    print("exe self-test (native modules load, nothing opened): OK")
 
     def command(port: int) -> list[str]:
         return [str(exe), *e2e.plugin_command(port)[2:]]

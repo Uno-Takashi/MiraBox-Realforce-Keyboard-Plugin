@@ -126,3 +126,13 @@ def test_the_keyboard_object_as_a_context_manager():
     with keyboard(kb) as k:
         k.read_state()
     assert k._session is None
+
+
+def test_the_keyboard_object_refuses_writes_with_an_unknown_apc_code():
+    kb = FakeKeyboard(apc=9)
+    k = keyboard(kb)
+    assert k.read_state().apc.code == 9  # reading still works
+    for change in (lambda: k.set_apc("1.5"), lambda: k.set_key_lock(True), lambda: k.set_swap(True), k.save):
+        with pytest.raises(BadAnswer, match="unknown APC"):
+            change()
+    assert not kb.writes and kb.saves == 0

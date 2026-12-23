@@ -74,10 +74,15 @@ def test_an_unknown_model_is_not_known():
     assert not settings.decode_device_info(list(b"XYZW0000") + [0, 0, 0, 0]).known
 
 
-@pytest.mark.parametrize("data", [[], list(b"AGAZ07"), [0xFF] * 12, list(b"\x00" * 8) + [0, 0, 0, 0]])
-def test_bad_device_info(data):
-    with pytest.raises(BadAnswer):
-        settings.decode_device_info(data)
+def test_the_model_code_stops_at_the_first_control_byte():
+    info = settings.decode_device_info(list(b"AGAZ07\x00X") + [1, 0, 0, 0])
+    assert info.model_code == "AGAZ07" and info.known
+
+
+@pytest.mark.parametrize("data", [[], list(b"AGAZ07"), [0xFF] * 12, list(b"\x00" * 8) + [0, 0, 0, 0], [0x01] * 12])
+def test_an_undecodable_device_info_is_an_unknown_model(data):
+    info = settings.decode_device_info(data)
+    assert not info.known
 
 
 def test_the_model_table():

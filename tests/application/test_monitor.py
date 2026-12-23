@@ -531,3 +531,107 @@ def test_unplugged_with_no_control_visible_stops_the_watch():
     rig.scheduler.fire("watch")
     rig.runner.run_all()
     assert rig.scheduler.intervals == {}
+
+
+# --- review fixes (PR #1) ---
+
+
+def test_a_save_is_dropped_when_the_write_before_it_fails():
+    rig = connected(apc=1)
+    rig.monitor.toggle_key_lock()
+    rig.runner.run_all()
+    rig.kb.fail_writes.append(BadAnswer("status 0x01"))
+    rig.monitor.toggle_swap()
+    results = []
+    assert rig.monitor.save(results.append) == SAVING
+    rig.runner.run_all()
+    assert rig.view.blocked and not rig.view.writable
+    assert rig.kb.saves == 0 and results == [False] and not rig.view.saving
+
+
+def test_the_save_time_is_the_time_it_was_sent():
+    rig = connected()
+    rig.monitor.toggle_key_lock()
+    rig.runner.run_all()
+    rig.monitor.save()
+    rig.clock.advance(4)  # the worker runs 4 s after the press
+    rig.runner.run_all()
+    rig.monitor.toggle_key_lock()
+    rig.runner.run_all()
+    rig.clock.advance(7)  # 11 s after the press, 7 s after the save was sent
+    assert rig.monitor.save() == WAIT
+    rig.clock.advance(3)
+    assert rig.monitor.save() == SAVING
+
+
+def test_a_save_refused_at_the_choke_point_shows_wait():
+    from realforce_keyboard.domain.errors import TooSoon
+
+    rig = connected()
+    rig.monitor.toggle_key_lock()
+    rig.runner.run_all()
+    rig.kb.fail_save.append(TooSoon("the last save was less than 10 s ago", 4))
+    results = []
+    rig.monitor.save(results.append)
+    rig.runner.run_all()
+    assert results == [False] and rig.view.wait and rig.view.unsaved
+
+
+def test_an_unknown_apc_code_blocks_every_write():
+    rig = connected(apc=9)
+    v = rig.view
+    assert not v.writable
+    assert not rig.monitor.set_level(ApcLevel.MM_1_5)
+    assert not rig.monitor.toggle_key_lock() and not rig.monitor.toggle_swap()
+    assert rig.monitor.save() == UNAVAILABLE
+    rig.runner.run_all()
+    assert not rig.kb.writes and rig.kb.saves == 0
+
+
+def test_an_unknown_apc_code_read_back_blocks_writes():
+    rig = connected(apc=1)
+    original = rig.kb.state
+
+    def odd():
+        return KeyboardState(Apc(9), False, False)
+
+    rig.kb.state = odd
+    rig.monitor.toggle_swap()
+    rig.runner.run_all()
+    assert not rig.view.writable
+    rig.kb.state = original
+    rig.monitor.refresh()
+    rig.runner.run_all()
+    assert rig.view.writable
+
+
+def test_unsubscribing_during_a_connect_closes_the_new_handle():
+    rig = Rig(FakeKeyboard())
+    connect = rig.gateway.connect
+
+    def slow_connect(keyboard):
+        rig.monitor.unsubscribe("k")  # the control goes while the keyboard is being opened
+        return connect(keyboard)
+
+    rig.gateway.connect = slow_connect
+    rig.start()
+    assert rig.gateway.sessions[0].closed  # no handle left open without a watch
+    assert rig.scheduler.intervals == {}
+
+
+def test_launching_the_vendor_software_stands_down_at_once():
+    rig = connected()
+    results = []
+    rig.monitor.toggle_key_lock(results.append)
+    rig.monitor.vendor_launched("REALFORCE CONNECT.exe")
+    rig.runner.run_all()
+    assert rig.view.connection == VENDOR_APP and rig.gateway.sessions[0].closed
+    assert results == [False] and not rig.kb.writes
+    rig.clock.advance(5)  # the watch does not see it yet: still standing down
+    rig.scheduler.fire("watch")
+    rig.runner.run_all()
+    assert rig.view.connection == VENDOR_APP and len(rig.gateway.sessions) == 1
+    rig.clock.advance(6)  # the grace period is over and the watch never saw it: back
+    rig.scheduler.fire("watch")
+    rig.runner.run_all()
+    assert rig.view.connection == CONNECTED

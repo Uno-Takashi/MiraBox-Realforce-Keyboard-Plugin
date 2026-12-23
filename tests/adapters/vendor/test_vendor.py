@@ -65,7 +65,11 @@ def test_failures_are_logged_once_and_the_other_check_still_counts():
     assert w.running() == "REALFORCE CONNECT.exe"
     assert len(log.lines) == 1
     w = WindowsVendorWatch(FakeApi(fail_processes=True, fail_mutexes=True), log)
-    assert w.running() is None
+    assert w.running() == "process list unreadable"  # unknown: stand down
+
+
+def test_an_unreadable_process_list_means_stand_down():
+    assert WindowsVendorWatch(FakeApi(fail_processes=True)).running() == "process list unreadable"
 
 
 def test_other_systems_never_see_it_running():

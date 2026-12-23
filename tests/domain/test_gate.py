@@ -112,6 +112,8 @@ def test_values_outside_a_byte_are_refused():
     ("vendor", "product", "page", "usage", "interface", "ok"),
     [
         (0x0853, 0x0140, 0xFF00, 0x01, 2, True),
+        (0x0853, 0x0140, 0xFF00, 0x01, -1, True),  # no interface number reported (some macOS versions)
+        (0x0853, 0x0140, 0xFF00, 0x01, 0, False),  # a vendor usage on another interface
         (0x0853, 0x0140, 0, 0, 2, True),  # Linux libusb: no usage, the interface decides
         (0x0853, 0x0140, 0x0001, 0x06, 0, False),  # the typing interface
         (0x0853, 0x0140, 0x000C, 0x01, 1, False),  # multimedia

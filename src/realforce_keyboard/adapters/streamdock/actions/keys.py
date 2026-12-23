@@ -53,7 +53,10 @@ class InfoKey(KeyboardAction):
     kind = "info"
 
     def on_key_up(self, payload: dict) -> None:
-        self.require(self.launcher.launch())
+        if self.launcher.launch():
+            self.monitor.vendor_launched("REALFORCE CONNECT.exe")  # step aside before the watch sees it
+        else:
+            self.show_alert()
 
 
 class SaveKey(KeyboardAction):

@@ -5,7 +5,7 @@ import pytest
 from realforce_keyboard.adapters.hid.transport import Transport
 from realforce_keyboard.adapters.simulator import SimulatedBus, SimulatedKeyboard
 from realforce_keyboard.domain import protocol as p
-from realforce_keyboard.domain.errors import BadAnswer, NoAnswer, Refused
+from realforce_keyboard.domain.errors import BadAnswer, NoAnswer, Refused  # noqa: F401
 
 FAST = {"timeout": 0.02, "long_timeout": 0.04, "read_timeout_ms": 1}
 
@@ -86,3 +86,43 @@ def test_the_long_timeout():
     t = Transport(None, timeout=0.3, long_timeout=1.5)
     assert t.timeout_for(p.CMD_SAVE) == 1.5 and t.timeout_for(p.CMD_DEVICE_INFO) == 1.5
     assert t.timeout_for(p.CMD_GET_APC) == 0.3
+
+
+def test_saves_are_limited_for_the_whole_process(tmp_path):
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import TooSoon
+
+    kb = SimulatedKeyboard()
+    first = transport(kb)
+    first.request(p.CMD_SAVE, tries=1)
+    second = transport(SimulatedKeyboard())  # another handle in the same process
+    with pytest.raises(TooSoon):
+        second.request(p.CMD_SAVE, tries=1)
+    assert kb.saves == 1
+    assert float((tmp_path / "state" / t.SAVE_FILE).read_text()) > 0  # shared with the command line
+
+
+def test_a_lost_save_answer_still_counts(tmp_path):
+    from realforce_keyboard.domain.errors import TooSoon
+
+    kb = SimulatedKeyboard()
+    kb.silent.add(p.CMD_SAVE)
+    with pytest.raises(NoAnswer):
+        transport(kb).request(p.CMD_SAVE, tries=1)
+    with pytest.raises(TooSoon):
+        transport(kb).request(p.CMD_SAVE, tries=1)
+    assert len([f for f in kb.sent if f[3] == p.CMD_SAVE]) == 1
+
+
+def test_the_save_limit_comes_from_the_file_of_another_process(tmp_path):
+    import time
+
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import TooSoon
+
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / t.SAVE_FILE).write_text(str(time.time()))
+    with pytest.raises(TooSoon):
+        transport(SimulatedKeyboard()).request(p.CMD_SAVE, tries=1)
+    (tmp_path / "state" / t.SAVE_FILE).write_text("not a number")
+    transport(SimulatedKeyboard()).request(p.CMD_SAVE, tries=1)

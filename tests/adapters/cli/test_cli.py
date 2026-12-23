@@ -28,15 +28,15 @@ def kb():
     return SimulatedKeyboard()
 
 
-def cli(*argv, backend=None, watch=None, state_dir=None, kb=None):
+def cli(*argv, backend=None, watch=None, kb=None):
     out, err = io.StringIO(), io.StringIO()
     backend = backend if backend is not None else bus(kb or SimulatedKeyboard())
-    code = app.main(list(argv), out, err, backend=backend, watch=watch or SimulatedVendorWatch(), state_dir=state_dir)
+    code = app.main(list(argv), out, err, backend=backend, watch=watch or SimulatedVendorWatch())
     return code, out.getvalue(), err.getvalue()
 
 
 def test_list(kb, tmp_path):
-    code, out, _ = cli("list", kb=kb, state_dir=tmp_path)
+    code, out, _ = cli("list", kb=kb)
     assert code == 0 and out.endswith("  REALFORCE 112JP\n") and out.startswith("0140-")
     assert kb.opened == 0 and not kb.sent  # listing sends nothing
     code, out, _ = cli("list", "--json", kb=kb)
@@ -79,13 +79,33 @@ def test_bad_values(kb):
 
 
 def test_save_is_limited_across_runs(kb, tmp_path):
-    assert cli("save", kb=kb, state_dir=tmp_path)[0] == 0 and kb.saves == 1
-    code, _, err = cli("save", kb=kb, state_dir=tmp_path)
+    from realforce_keyboard.adapters.hid import transport
+
+    assert cli("save", kb=kb)[0] == 0 and kb.saves == 1
+    transport.save_guard.forget()  # as if this were a new run: only the file remembers
+    code, _, err = cli("save", kb=kb)
     assert code == 4 and "wait" in err and kb.saves == 1
-    (tmp_path / app.LAST_SAVE_FILE).write_text("0")
-    assert cli("save", kb=kb, state_dir=tmp_path)[0] == 0 and kb.saves == 2
-    (tmp_path / app.LAST_SAVE_FILE).write_text("not a number")
-    assert cli("save", kb=kb, state_dir=tmp_path)[0] == 0
+    (tmp_path / "state" / transport.SAVE_FILE).write_text("0")
+    transport.save_guard.forget()
+    assert cli("save", kb=kb)[0] == 0 and kb.saves == 2
+
+
+def test_a_failed_save_still_counts_for_the_next_run(tmp_path):
+    from realforce_keyboard.adapters.hid import transport
+
+    kb = SimulatedKeyboard()
+    kb.silent.add(p.CMD_SAVE)
+    assert cli("save", kb=kb)[0] == 1
+    transport.save_guard.forget()
+    assert cli("save", kb=kb)[0] == 4
+    assert len([f for f in kb.sent if f[3] == p.CMD_SAVE]) == 1
+
+
+def test_the_simulator_takes_only_scenario_names():
+    for name in ("0", "off", "no", "false", "", "typo"):
+        err = io.StringIO()
+        assert app.main(["--simulator", "--scenario", name, "status"], io.StringIO(), err) == 2, name
+        assert "scenario" in err.getvalue()
 
 
 def test_the_vendor_software(kb):
@@ -128,8 +148,7 @@ def test_the_keyboard_option(kb):
     assert code == 1 and "not connected" in err
 
 
-def test_the_simulator_flag(tmp_path, monkeypatch):
-    monkeypatch.setenv("REALFORCE_KEYBOARD_STATE_DIR", str(tmp_path))
+def test_the_simulator_flag():
     out, err = io.StringIO(), io.StringIO()
     assert app.main(["--simulator", "status"], out, err) == 0 and "2.2 mm" in out.getvalue()
     out = io.StringIO()
@@ -143,7 +162,7 @@ def test_an_unknown_simulator_value(monkeypatch):
 
 
 def test_the_command_line_as_a_subprocess_without_pillow_or_websocket(tmp_path):
-    env = {**os.environ, "REALFORCE_KEYBOARD_STATE_DIR": str(tmp_path)}
+    env = dict(os.environ)
     env.pop("REALFORCE_KEYBOARD_SIMULATOR", None)
     result = subprocess.run(
         [sys.executable, "cli.py", "--simulator", "status"],

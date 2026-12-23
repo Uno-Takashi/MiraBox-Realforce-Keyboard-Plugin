@@ -85,14 +85,16 @@ def frame_verdict(frame: Sequence[int], model_known: bool) -> str | None:
 def open_verdict(vendor_id: int, product_id: int, usage_page: int, usage: int, interface: int) -> str | None:
     """None if this HID interface may be opened, else why not.
 
-    Windows and macOS report the collection's usage page and usage; hidapi's libusb backend on Linux reports 0 for
-    both, and then the interface number decides.
+    Windows and macOS report the collection's usage page and usage (and the interface number, or -1); hidapi's
+    libusb backend on Linux reports 0 for both, and then the interface number decides.
     """
     if vendor_id != VID or product_id not in MODELS:
         return f"{vendor_id:04x}:{product_id:04x} is not in the device table"
     if usage_page or usage:
         if (usage_page, usage) != (USAGE_PAGE, USAGE):
             return f"usage page 0x{usage_page:04x} usage 0x{usage:04x} is not the vendor collection"
+        if interface not in (INTERFACE, -1):  # -1: the platform reports no interface number
+            return f"interface {interface} is not the vendor interface"
     elif interface != INTERFACE:
         return f"interface {interface} is not the vendor interface"
     return None

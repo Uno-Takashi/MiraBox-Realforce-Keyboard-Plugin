@@ -12,6 +12,7 @@ plugin logs it and does not start rather than touch the real keyboard.
 from __future__ import annotations
 
 import argparse
+import sys
 import time
 from collections.abc import Sequence
 from typing import Any
@@ -42,6 +43,26 @@ def build(
     return plugin, monitor
 
 
+def self_test(out=None) -> int:
+    """`RealforceKeyboard.exe --self-test`: load every native or lazily imported module the plugin needs (hid, Pillow
+    and its font, websocket-client, the Windows watch's ctypes declarations) and exit 0. Nothing is enumerated,
+    opened or sent. scripts/exe_smoke.py runs it on the frozen binary (which has no console on Windows, hence the
+    exit code)."""
+    import hid  # the native hidapi library loads here
+    import PIL
+    import websocket
+    from PIL import ImageFont
+
+    from .adapters.vendor import windows_api  # noqa: F401  (ctypes declarations; nothing runs at import)
+
+    ImageFont.load_default(size=12)
+    out = out if out is not None else sys.stdout
+    if out is not None:
+        out.write(f"hid {getattr(hid, '__file__', '?')}\nPIL {PIL.__version__}\nwebsocket {websocket.__version__}\n")
+        out.write("self-test: OK\n")
+    return 0
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Realforce Keyboard Plugin for MiraBox Stream Dock")
     parser.add_argument("-port", type=int, required=True, help="Stream Dock's WebSocket port")
@@ -52,6 +73,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: Sequence[str] | None = None, startup_delay: float = 1.0) -> None:
+    if list(sys.argv[1:] if argv is None else argv) == ["--self-test"]:
+        raise SystemExit(self_test())
     args = parse_args(argv)
     Logger.info("plugin start")
     time.sleep(startup_delay)  # as the SDK does: give Stream Dock a moment before connecting

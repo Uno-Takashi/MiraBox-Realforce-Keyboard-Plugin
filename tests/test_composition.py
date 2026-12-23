@@ -100,3 +100,18 @@ def test_main_refuses_an_unknown_simulator_value(monkeypatch):
     with pytest.raises(SystemExit) as e:
         plugin_main.main(["-port", "1", "-pluginUUID", "u", "-registerEvent", "r", "-info", "{}"], startup_delay=0)
     assert e.value.code == 2
+
+
+def test_the_self_test_loads_the_native_modules_and_touches_no_device(capsys, monkeypatch):
+    import sys
+
+    import hid
+
+    monkeypatch.setattr(hid, "enumerate", lambda *a: (_ for _ in ()).throw(AssertionError("enumerated")))
+    assert plugin_main.self_test() == 0
+    out = capsys.readouterr().out
+    assert "hid" in out and "PIL" in out and "websocket" in out and "self-test: OK" in out
+    with pytest.raises(SystemExit) as e:
+        plugin_main.main(["--self-test"])
+    assert e.value.code == 0
+    assert "realforce_keyboard.adapters.vendor.windows_api" in sys.modules

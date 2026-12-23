@@ -126,9 +126,26 @@ class HidGateway:
             keyboards.append(KeyboardInfo(path, pid, e.get("product_string") or ""))
         return Discovery(tuple(keyboards), tuple(others))
 
+    def _check_path(self, keyboard: KeyboardInfo) -> None:
+        """Only a path a fresh enumeration lists as the vendor collection of a supported keyboard is opened."""
+        entries = _wrap(self.backend.enumerate, "cannot list USB devices")
+        entry = next((e for e in entries if e.get("path") == keyboard.path), None)
+        if entry is None:
+            raise NoKeyboard(f"{keyboard.name} is no longer connected")
+        verdict = open_verdict(
+            entry.get("vendor_id", 0),
+            entry.get("product_id", 0),
+            entry.get("usage_page", 0),
+            entry.get("usage", 0),
+            entry.get("interface_number", -1),
+        )
+        if verdict:
+            raise NoKeyboard(f"refusing to open {keyboard.name}: {verdict} (not the vendor collection)")
+
     def connect(self, keyboard: KeyboardInfo) -> HidSession:
         """Open the keyboard and read its device info (NoKeyboard when it cannot be opened)."""
         with lock:
+            self._check_path(keyboard)
             dev = _wrap(lambda: self.backend.open(keyboard.path), f"cannot open {keyboard.name}")
             transport = Transport(dev, **self.timing)
             try:

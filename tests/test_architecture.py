@@ -8,7 +8,7 @@ domain  <-  application  <-  adapters  <-  composition roots (realforce_keyboard
 - render takes plain view models: it imports neither the domain nor the application
 - hid, vendor and simulator do not import the Stream Dock or render adapters
 - the command line imports neither Pillow nor websocket-client (it runs on the Windows side with hidapi only)
-- no module imports a network library (FR-017); only the runtime imports websocket
+- no module imports a network library (FR-017); only the runtime (and main's --self-test) imports websocket
 """
 
 from __future__ import annotations
@@ -116,8 +116,8 @@ def test_no_network_library_and_only_the_runtime_uses_websocket(path):
     name = module_name(path)
     used = {top(u) for u in imports(path)}
     assert not used & NETWORK, used & NETWORK
-    if "websocket" in used:
-        assert name.startswith("realforce_keyboard.adapters.streamdock.runtime")
+    if "websocket" in used:  # the runtime, and the plugin's composition root for its --self-test
+        assert name.startswith("realforce_keyboard.adapters.streamdock.runtime") or name == "realforce_keyboard.main"
 
 
 def test_the_command_line_needs_neither_pillow_nor_websocket():

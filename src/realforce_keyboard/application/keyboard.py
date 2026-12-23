@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 
 from ..domain.devices import KeyboardInfo
-from ..domain.errors import TooSoon, VendorAppRunning
+from ..domain.errors import BadAnswer, TooSoon, VendorAppRunning
 from ..domain.gate import save_seconds_left, save_verdict
 from ..domain.settings import ApcLevel, DeviceInfo, KeyboardState, parse_level
 from ..domain.writes import plan_apc, plan_key_lock, plan_swap
@@ -54,18 +54,26 @@ class Keyboard:
     def read_state(self) -> KeyboardState:
         return self._open().read_state()
 
+    @staticmethod
+    def _writable_state(session: KeyboardSession) -> KeyboardState:
+        """The state before a write; an APC code that is neither a level nor per-key mode blocks every write."""
+        state = session.read_state()
+        if not state.apc.known:
+            raise BadAnswer(f"unknown APC code {state.apc.code}: no writes until the keyboard reports a known one")
+        return state
+
     def set_apc(self, level: ApcLevel | str) -> KeyboardState:
         target = level if isinstance(level, ApcLevel) else parse_level(level)
         session = self._open()
-        return use_cases.apply(session, plan_apc(session.read_state(), target))
+        return use_cases.apply(session, plan_apc(self._writable_state(session), target))
 
     def set_key_lock(self, on: bool) -> KeyboardState:
         session = self._open()
-        return use_cases.apply(session, plan_key_lock(session.read_state(), on))
+        return use_cases.apply(session, plan_key_lock(self._writable_state(session), on))
 
     def set_swap(self, on: bool) -> KeyboardState:
         session = self._open()
-        return use_cases.apply(session, plan_swap(session.read_state(), on))
+        return use_cases.apply(session, plan_swap(self._writable_state(session), on))
 
     def save(self) -> None:
         """Save the applied settings to the keyboard (TooSoon within SAVE_INTERVAL of the last save)."""
@@ -74,6 +82,7 @@ class Keyboard:
         if reason:
             raise TooSoon(reason, save_seconds_left(now, self.last_save))
         session = self._open()
+        self._writable_state(session)
         self.last_save = now
         session.save()
 

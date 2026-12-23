@@ -93,13 +93,34 @@ def test_an_unplugged_keyboard_is_no_keyboard():
         g.connect(info)
 
 
-def test_a_bad_device_info_closes_the_handle():
+def test_a_refused_device_info_closes_the_handle():
     kb = SimulatedKeyboard()
-    kb.answer_values[p.CMD_DEVICE_INFO] = 0
+    kb.statuses[p.CMD_DEVICE_INFO] = 0x01
     g = gateway(kb)
     with pytest.raises(BadAnswer):
         g.connect(g.discover().keyboards[0])
     assert kb.closed == 1
+
+
+def test_an_undecodable_model_code_is_an_unknown_model():
+    kb = SimulatedKeyboard(model=bytes([0x01, 0x02, 0x03, 0x04, 0, 0, 0, 0]))
+    g = gateway(kb)
+    session = g.connect(g.discover().keyboards[0])
+    assert not session.info.known
+    assert session.read_state().apc.code == 1  # reads still work
+
+
+def test_connect_opens_only_a_path_discovery_allows():
+    from realforce_keyboard.domain.devices import KeyboardInfo
+
+    kb = SimulatedKeyboard()
+    g = gateway(kb)
+    typing = KeyboardInfo(kb.paths[(0, 0x0001, 0x06)], 0x0140, "REALFORCE 112JP")
+    with pytest.raises(NoKeyboard, match="not the vendor collection"):
+        g.connect(typing)
+    with pytest.raises(NoKeyboard):
+        g.connect(KeyboardInfo(b"elsewhere", 0x0140, ""))
+    assert kb.opened == 0
 
 
 def test_an_odd_state_answer_is_a_bad_answer():

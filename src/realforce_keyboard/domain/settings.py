@@ -98,12 +98,13 @@ def decode_flag(value: int) -> bool:
 
 @dataclass(frozen=True)
 class DeviceInfo:
-    model_code: str  # 8 ASCII characters, trailing spaces and NULs removed
+    model_code: str  # up to 8 ASCII characters ("?" for a byte that is not ASCII), "" when there is none
     firmware: tuple[int, ...]  # 4 bytes
 
     @property
     def known(self) -> bool:
-        return model_known(self.model_code)
+        """Writes are allowed only for a complete answer with a model code in the table."""
+        return len(self.firmware) == 4 and "?" not in self.model_code and model_known(self.model_code)
 
     @property
     def firmware_text(self) -> str:
@@ -114,13 +115,12 @@ class DeviceInfo:
 
 
 def decode_device_info(data: Sequence[int]) -> DeviceInfo:
-    """The device-info answer: 8 ASCII characters of model code, then 4 bytes of firmware (toprelinux)."""
-    if len(data) < 12:
-        raise BadAnswer(f"device info has {len(data)} bytes, not 12")
-    raw = bytes(data[:8])
-    if any(b and not 0x20 <= b < 0x7F for b in raw):
-        raise BadAnswer("the model code is not ASCII")
-    code = raw.decode("ascii").replace("\x00", " ").strip()
-    if not code:
-        raise BadAnswer("the model code is empty")
-    return DeviceInfo(code, tuple(data[8:12]))
+    """The device-info answer: up to 8 ASCII characters of model code, ending at the first byte below 0x20, then 4
+    bytes of firmware (toprelinux). Never raises: an answer that cannot be decoded is an unknown model (reads are
+    allowed, writes refused)."""
+    chars = []
+    for b in data[:8]:
+        if b < 0x20:
+            break
+        chars.append(chr(b) if b < 0x7F else "?")
+    return DeviceInfo("".join(chars).strip(), tuple(data[8:12]))

@@ -231,6 +231,7 @@ def test_the_info_key():
     assert info.picture().caption == "AGAZ07  1.0.0.0"
     rig.send("keyUp", "info", "i")
     assert rig.launcher.launched == 1 and rig.alerts("i") == 0
+    assert info.picture().caption == "VENDOR APP"  # the plugin stepped aside at once
     rig.launcher.ok = False
     rig.send("keyUp", "info", "i")
     assert rig.alerts("i") == 1

@@ -11,6 +11,7 @@ from ctypes import wintypes
 
 TH32CS_SNAPPROCESS = 0x00000002
 SYNCHRONIZE = 0x00100000
+ERROR_ACCESS_DENIED = 5
 INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
 MAX_PATH = 260
 
@@ -65,10 +66,11 @@ def process_names() -> set[str]:
 
 
 def mutex_exists(name: str) -> bool:
-    """Whether a named mutex exists in this session (opened for synchronisation only, closed at once)."""
+    """Whether a named mutex exists in this session (opened for synchronisation only, closed at once). A mutex that
+    exists but may not be opened (access denied) exists too."""
     k = _kernel32()
     handle = k.OpenMutexW(SYNCHRONIZE, False, name)
     if handle:
         k.CloseHandle(handle)
         return True
-    return False
+    return ctypes.get_last_error() == ERROR_ACCESS_DENIED

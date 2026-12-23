@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from ..domain.devices import Discovery
-from ..domain.errors import BadAnswer, KeyboardError, NoAnswer, NoKeyboard, NotApplied, Refused
+from ..domain.errors import BadAnswer, KeyboardError, NoAnswer, NoKeyboard, NotApplied, Refused, TooSoon
 from ..domain.gate import save_verdict
 from ..domain.settings import ApcLevel, DeviceInfo, KeyboardState, next_level, step_level
 from ..domain.writes import Write, plan_apc, plan_key_lock, plan_swap
@@ -79,7 +79,13 @@ class View:
 
     @property
     def writable(self) -> bool:
-        return self.connected and self.model_known and not self.blocked and self.state is not None
+        return (
+            self.connected
+            and self.model_known
+            and not self.blocked
+            and self.state is not None
+            and self.state.apc.known  # an APC code that is neither a level nor per-key mode: no writes
+        )
 
     @property
     def apc_level(self) -> ApcLevel | None:
@@ -116,6 +122,7 @@ class KeyboardMonitor:
     settle = 0.3
     wait_time = 2.0
     arm_time = 3.0
+    vendor_grace = 10.0  # after the info key starts REALFORCE CONNECT: stand down before the watch sees it
 
     def __init__(
         self,
@@ -152,6 +159,8 @@ class KeyboardMonitor:
         self._wait_until = 0.0
         self._arm_until = 0.0
         self._last_logged: str | None = None
+        self._hint: str | None = None
+        self._hint_until = 0.0
 
     # --- the view and its subscribers ---
     def view(self) -> View:
@@ -348,7 +357,6 @@ class KeyboardMonitor:
                 self._view = replace(v, wait=True)
                 result = WAIT
             else:
-                self._last_save = now
                 self._save_wanted = True
                 if on_result is not None:
                     self._save_callbacks.append(on_result)
@@ -358,6 +366,21 @@ class KeyboardMonitor:
         if result == SAVING:
             self._kick()
         return result
+
+    def vendor_launched(self, name: str) -> None:
+        """The info key started the vendor software: stand down at once, and for `vendor_grace` seconds even if the
+        watch does not see it yet (after that the watch decides)."""
+        with self._lock:
+            self._hint = name
+            self._hint_until = self._clock() + self.vendor_grace
+        self._kick()
+
+    def _vendor_running(self) -> str | None:
+        found = self.watch.running()
+        if found:
+            return found
+        with self._lock:
+            return self._hint if self._clock() < self._hint_until else None
 
     def close(self) -> None:
         """Close the keyboard (the plugin stops)."""
@@ -396,7 +419,7 @@ class KeyboardMonitor:
     def _work(self) -> None:
         try:
             while True:
-                vendor = self.watch.running()
+                vendor = self._vendor_running()
                 if vendor:
                     self._stand_down(vendor)
                     with self._lock:
@@ -514,6 +537,12 @@ class KeyboardMonitor:
             self._log_once(f"cannot read the keyboard's device info: {e}")
             self._update(connection=NOT_CONNECTED, keyboards=len(found.keyboards), others=found.others)
             return None
+        with self._lock:
+            orphan = not self._subscribers
+        if orphan:  # the last control left while the keyboard was being opened: keep nothing open unwatched
+            session.close()
+            self._stop_watch_if_idle()
+            return None
         self._log.info(f"connected: {found.keyboards[0].name}, model {session.info.model_code}")
         self._last_logged = None
         with self._lock:
@@ -533,6 +562,9 @@ class KeyboardMonitor:
     def _do_poll(self) -> None:
         with self._lock:
             self._poll_wanted = False
+            visible = bool(self._subscribers)
+        if not visible:  # FR-014: the keyboard is not read while no control is visible
+            return
         session = self._connect()
         if session is None:
             return
@@ -587,7 +619,11 @@ class KeyboardMonitor:
         except Refused as e:
             self._log.warning(f"{plan.what if plan else which}: refused by the write gate: {e}")
             ok = False
+        dropped_saves: list[ResultCallback] = []
         with self._lock:
+            if not ok and self._save_wanted:  # do not save next to a change that failed
+                self._save_wanted = False
+                dropped_saves, self._save_callbacks = self._save_callbacks, []
             if which == "key_lock" and self._want_key_lock == value:
                 self._want_key_lock = None
             elif which == "swap" and self._want_swap == value:
@@ -610,29 +646,50 @@ class KeyboardMonitor:
                 unsaved=v.unsaved or (ok and plan is not None),
                 not_applied=not ok,
                 blocked=v.blocked or blocked,
+                saving=v.saving and not dropped_saves,
             )
         self._publish()
         self._finish(callbacks, result)
+        self._finish(dropped_saves, False)
 
     def _do_save(self) -> None:
+        now = self._clock()
         with self._lock:
             self._save_wanted = False
             session = self._session
             callbacks, self._save_callbacks = self._save_callbacks, []
+            v = self._view
+            refused = session is None or not v.writable  # a write failed, or the keyboard went, since the press
+            wait = not refused and save_verdict(now, self._last_save) is not None
+            if refused or wait:
+                if wait:
+                    self._wait_until = now + self.wait_time
+                self._view = replace(v, saving=False, wait=v.wait or wait)
+            else:
+                self._last_save = now  # the time 0x04 is sent, not the time it was asked for
+        if refused or wait or session is None:
+            self._publish()
+            self._finish(callbacks, False)
+            return
         ok = False
-        if session is not None:
-            try:
-                session.save()
-                ok = True
-            except NoKeyboard as e:
-                self._lose(e)
-                self._finish(callbacks, False)
-                return
-            except KeyboardError as e:
-                self._log.warning(f"save: {e}")
+        too_soon = False
+        try:
+            session.save()
+            ok = True
+        except NoKeyboard as e:
+            self._lose(e)
+            self._finish(callbacks, False)
+            return
+        except TooSoon as e:  # the process-wide limit (another save from this machine)
+            self._log.warning(f"save: {e}")
+            too_soon = True
+        except KeyboardError as e:
+            self._log.warning(f"save: {e}")
         with self._lock:
             v = self._view
-            self._view = replace(v, saving=False, unsaved=v.unsaved and not ok)
+            if too_soon:
+                self._wait_until = self._clock() + self.wait_time
+            self._view = replace(v, saving=False, unsaved=v.unsaved and not ok, wait=v.wait or too_soon)
         if ok:
             self._log.info("saved to the keyboard")
         self._publish()

@@ -12,6 +12,7 @@ from typing import Any
 
 PROCESSES = ("REALFORCE CONNECT.exe", "REALFORCE R2 Software.exe", "REALFORCE Software.exe")
 MUTEXES = ("RFSW0.Mutex", "RFSW2.Mutex", "RFSW3.Mutex")
+UNREADABLE = "process list unreadable"
 
 
 class WindowsVendorWatch:
@@ -37,9 +38,9 @@ class WindowsVendorWatch:
             self._warn_once("mutexes", e)
         try:
             names = self._api.process_names()
-        except OSError as e:
+        except OSError as e:  # unknown: stand down rather than talk to the keyboard next to the vendor software
             self._warn_once("process list", e)
-            return None
+            return UNREADABLE
         for name in PROCESSES:
             if name.lower() in names:
                 return name

@@ -8,7 +8,8 @@
     set apc 1.5|2.2|3.0       all keys to that actuation point (applied, read back; lost when unplugged)
     set keylock on|off        the Key Lock
     set swap on|off           the Caps Lock / left Ctrl swap
-    save                      save the applied settings to the keyboard (at most once every 10 s, across runs)
+    save                      save the applied settings to the keyboard (at most once every 10 s, shared with
+                              the plugin and later runs through the transport's save guard)
 
 Every request passes the write gate; nothing is sent while REALFORCE CONNECT runs. Exit codes: 0 done, 1 keyboard
 error, 2 usage or simulator setting, 3 the vendor software runs, 4 a save too soon. Imports neither Pillow nor
@@ -21,18 +22,12 @@ import argparse
 import json
 import os
 import sys
-import tempfile
 import time
-from pathlib import Path
 from typing import Any, TextIO
 
 from ... import library
-from ...application.keyboard import Keyboard
 from ...domain.errors import InvalidValue, KeyboardError, TooSoon, VendorAppRunning
 from ...domain.settings import KeyboardState
-
-LAST_SAVE_FILE = "realforce-keyboard-last-save"
-STATE_DIR_ENV = "REALFORCE_KEYBOARD_STATE_DIR"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -77,41 +72,28 @@ def _print_state(state: KeyboardState, out: TextIO, as_json: bool = False) -> No
     out.write(f"APC        {_apc_text(state)}\nKey Lock   {_on(state.key_lock)}\nSwap       {_on(state.swap)}\n")
 
 
-def _last_save(state_dir: Path) -> float | None:
-    try:
-        return float((state_dir / LAST_SAVE_FILE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-
-
-def _save(keyboard: Keyboard, state_dir: Path, out: TextIO) -> None:
-    keyboard.clock = time.time  # wall-clock time, so the limit holds across runs
-    keyboard.last_save = _last_save(state_dir)
-    keyboard.save()
-    (state_dir / LAST_SAVE_FILE).write_text(str(keyboard.last_save), encoding="utf-8")
-    out.write("Saved to the keyboard.\n")
-
-
 def main(
     argv: list[str] | None,
     out: TextIO = sys.stdout,
     err: TextIO = sys.stderr,
     backend: Any = None,
     watch: Any = None,
-    state_dir: Path | None = None,
 ) -> int:
     args = _parser().parse_args(argv)
     start = time.monotonic()
     try:
         environ = dict(os.environ)
         if args.simulator:
-            environ[library.SIMULATOR_ENV] = args.scenario
+            name = args.scenario.strip().lower()
+            if name not in library.SCENARIOS:  # "--simulator --scenario off" must not reach the real keyboard
+                err.write(f"realforce-keyboard: --scenario takes one of {', '.join(library.SCENARIOS)}\n")
+                return 2
+            environ[library.SIMULATOR_ENV] = name
         backend = backend if backend is not None else library.default_backend(environ)
         watch = watch if watch is not None else library.default_watch(environ)
     except library.SimulatorSetting as e:
         err.write(f"realforce-keyboard: {e}\n")
         return 2
-    folder = state_dir or Path(os.environ.get(STATE_DIR_ENV) or tempfile.gettempdir())
     try:
         if args.command == "list":
             keyboards = library.discover(backend)
@@ -141,7 +123,8 @@ def main(
                 out.write("Applied and read back (lost when the keyboard is unplugged; `save` keeps it).\n")
                 _print_state(state, out)
             else:
-                _save(keyboard, folder, out)
+                keyboard.save()
+                out.write("Saved to the keyboard.\n")
     except InvalidValue as e:
         err.write(f"realforce-keyboard: {e}\n")
         return 2
