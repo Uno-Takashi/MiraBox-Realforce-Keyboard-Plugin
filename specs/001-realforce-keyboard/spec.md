@@ -81,7 +81,7 @@ turn and press it; check the control-bar pictures and the requests the simulator
 7. **Given** nothing is unsaved, **When** the knob is pressed, **Then** nothing is sent.
 8. **Given** the keyboard is in per-key mode, **When** the knob turns one detent, **Then** nothing is sent and the
    control bar asks to turn again to set all keys; **When** it turns again within 3 seconds, **Then** all keys
-   get the chosen level.
+   get 2.2 mm (the default), and further detents step from there.
 
 ---
 

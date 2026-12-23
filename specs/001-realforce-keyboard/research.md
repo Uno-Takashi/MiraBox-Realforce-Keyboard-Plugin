@@ -203,4 +203,78 @@ Ranked by value and safety ("with limits" = needs the checks above first).
 
 ## Plan decisions
 
-Added by `speckit-plan` in step 5.
+Added in step 5 (2026-12-23), by following `speckit-plan`.
+
+### Stack
+
+- **Decision**: Python 3.12, hidapi, websocket-client and Pillow, uv with `exclude-newer = "1 day"`, PyInstaller
+  per OS in CI; the layout, runtime and test bar of the user's MiraBox Corsair Headset and Pulsar Mouse plugins.
+- **Rationale**: the skill's default stack, already running on this Stream Dock; the maintenance and release
+  runbooks carry over.
+- **Alternatives considered**: Node.js with the MiraboxSpace template (no HID library the user already maintains).
+
+### The HID handle stays open
+
+- **Decision**: open the vendor collection on the first request and keep it open until the vendor software
+  starts, a transfer fails or the plugin stops.
+- **Rationale**: whether closing the handle reverts an applied change is unknown (hardware step 4); keeping it
+  open matches "applied until unplugged or saved". Windows shares HID handles, and the plugin sends nothing while
+  the vendor software runs.
+- **Alternatives considered**: open and close per poll as the Corsair plugin does (could revert an applied change
+  every 5 s if closing reverts). Revisit after hardware step 4.
+
+### Timing
+
+- **Decision**: state poll every 5 s while a control is visible; vendor watch every 2 s and before every batch of
+  requests; knob settle 0.3 s; answer timeouts 0.3 s (1.5 s for device info and save), 3 tries; the save limit
+  10 s; "wait" shown 2 s; per-key arming 3 s.
+- **Rationale**: FR-010, FR-014, SC-001 to SC-003; toprelinux uses 120 ms and 1200 ms timeouts with 3 tries, so
+  the plugin's are longer.
+- **Alternatives considered**: a faster poll (more traffic on an undocumented protocol; slower is safer until
+  hardware step 8 measures it).
+
+### Per-key mode
+
+- **Decision**: APC code 3 is taken as per-key mode (to be confirmed in hardware step 3); other codes are
+  "unknown" and block writes. In per-key mode the first knob detent only arms; a second detent within 3 s sets
+  2.2 mm (the default), and further detents step from there.
+- **Rationale**: a single detent must not overwrite per-key points (spec scenario 1.8); 2.2 mm is the batch
+  default in Topre's manual.
+- **Alternatives considered**: refusing turns in per-key mode (the user could not leave it from the knob).
+
+### The vendor watch
+
+- **Decision**: on Windows, look for the processes `REALFORCE CONNECT.exe`, `REALFORCE R2 Software.exe`,
+  `REALFORCE Software.exe` (a process snapshot) and the mutexes `RFSW0.Mutex`, `RFSW2.Mutex`, `RFSW3.Mutex`
+  (opened for synchronisation only, then closed), through ctypes; on macOS nothing (Topre's software is
+  Windows-only).
+- **Rationale**: the names found in the installed vendor software (Findings, "Exclusive access").
+- **Alternatives considered**: psutil (another dependency for one call).
+
+### Pictures
+
+- **Decision**: draw every picture with Pillow (`adapters/render`): the knob (layout B), the key faces (layout A)
+  and the icons from the rounded family's geometry; `scripts/make_images.py` writes the static images.
+- **Rationale**: the skill's PNG renderer for `svg-tools.mjs export` is an outside install that needs the user's
+  consent; the user's other plugins draw with Pillow; the themes need the icons in several colours at run time.
+- **Alternatives considered**: exporting `design/final/` with `svg-tools.mjs export` (after installing
+  `@resvg/resvg-js` with consent), or with headless Chrome by hand (not reproducible in CI).
+
+### Command line and builds
+
+- **Decision**: the command line `realforce-keyboard` (`cli.py`) runs from source (for the hardware session and
+  developers) and imports neither Pillow nor websocket-client; releases contain only the plugin (Windows exe and
+  macOS binary); no Linux build.
+- **Rationale**: Stream Dock has no Linux version; without a Linux build no LGPL library (libusb) is bundled, so
+  no source packages have to be published (unlike the Corsair plugin's Linux command line).
+- **Alternatives considered**: command-line binaries for every OS (more release work for a tool used in one
+  session).
+
+### Model codes
+
+- **Decision**: writes need a device-info model code that starts with AGAZ05, AGAZ06, AGAZ07, AGAZ08, AGAK07, AGAZJ5
+  or AGAZJ7 (the model table of the installed vendor software for PID `0140`).
+- **Rationale**: constitution Principle I; the hardware session confirms the R2SA-JP3-BK's code and its format, and
+  the table is corrected then.
+- **Alternatives considered**: no model check (a different firmware or model on the same PID could take the same
+  frames differently).
