@@ -87,7 +87,7 @@ Control bar (APC knob); names as in `design/round-2/states.json`:
 | `wait` | a save press within 10 s of the last save | after 2 s | "WAIT" |
 | `armed` | per-key mode and one detent | a second detent within 3 s (sets 2.2 mm, then steps as usual), or 3 s pass | "TURN AGAIN" |
 | `perkey` | the APC read says per-key mode | | "Per key", no rung lit |
-| `not-applied` | a write's read-back differs, or the keyboard refused it, or a save got a refusal or no answer | the next successful change | the real value, "NOT APPLIED", `showAlert` |
+| `not-applied` | a write's read-back differs, or the keyboard refused it, or a save got a refusal or no answer | the next successful change or save | the real value, "NOT APPLIED", `showAlert` |
 | `vendor-app` | REALFORCE CONNECT runs, or the info key just started it (10 s grace before the watch must confirm) | it quits (then a fresh read) | the last value dimmed, "VENDOR APP OPEN" |
 | `not-connected` | discovery finds no keyboard, or a transfer fails | the keyboard is found again (then a fresh read) | the last value dimmed, "NOT CONNECTED" |
 | `unsupported` | discovery finds only other Topre devices | a supported keyboard is found | dimmed, "UNSUPPORTED" (the info key names the product) |

@@ -232,3 +232,11 @@ is sent to the real keyboard in any of these phases; T050 is the first time, wit
 - [x] T073 Write the save record atomically under a lock file, and count a damaged record from its modification time, in `adapters/hid/transport.py` (third review 3)
 - [x] T074 Show "NOT APPLIED" after a refused or unanswered save, in `application/monitor.py`, with the state in `data-model.md` and the HID contract (third review 4)
 
+## Phase 14: Fourth-review fixes (PR #1)
+
+- [x] T075 Treat a save record that is not UTF-8 as damaged, and clear "saving" (callbacks False) on any unexpected error while saving, in `adapters/hid/transport.py` and `application/monitor.py` (fourth review 1)
+- [x] T076 Clear "NOT APPLIED" with a successful save, in `application/monitor.py` and `data-model.md` (fourth review 2)
+- [x] T077 Drop "or holds no time" from the HID contract's refusal rule (fourth review 3)
+- [x] T078 Test a record that cannot be replaced (Refused, old record kept, no temporary file, nothing sent) instead of the always-passing atomic-write test (fourth review 4)
+- [x] T079 Take the POSIX lock without blocking, retrying for 10 s, then refuse, in `adapters/hid/transport.py` (fourth review 5)
+

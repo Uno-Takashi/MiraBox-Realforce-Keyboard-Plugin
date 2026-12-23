@@ -27,8 +27,8 @@ the user-facing protocol document: `docs/protocol.md`.
 - `connect` enumerates again and opens only a path that passes `open_verdict` (interface 2 with the vendor usage,
   or interface `-1` when the platform reports none).
 - Saves pass a guard in `Transport.send` (one per 10 s, recorded before sending, shared with the user's command
-  line and plugin through a file in a per-user folder). It fails closed: a record that cannot be read or holds no
-  time, or a save time that cannot be written, refuses the save; a damaged record counts from its modification time
+  line and plugin through a file in a per-user folder). It fails closed: a record that cannot be read, or a save
+  time that cannot be written, refuses the save; a damaged record (no time in it, or not UTF-8) counts from its modification time
   (10 s); a record from the future restarts the interval from now (10 s, once). The record is written atomically
   under a lock file.
 
