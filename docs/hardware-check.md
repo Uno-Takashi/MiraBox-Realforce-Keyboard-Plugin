@@ -19,12 +19,12 @@ Every result goes into `specs/001-realforce-keyboard/research.md` ("Probes", "Ve
 
 ## 1. Install hidapi on the Windows side (needs the user's consent)
 
-WSL cannot see USB devices, so the command line runs with the Windows Python. `uv.exe` is installed on this PC
-(`Python311\Scripts\uv.exe`). With the user's agreement:
+WSL cannot see USB devices, so the command line runs with the Windows Python and the Windows `uv.exe`. With the
+user's agreement:
 
 ```bash
-# in WSL: a copy of the repository on the Windows side (no install)
-git clone /home/eunoe/MiraBox-Realforce-Keyboard-Plugin /mnt/c/Users/eunoe/realforce-check
+# in WSL: a copy of the repository on the Windows side (no install); <you> is the Windows user name
+git clone ~/MiraBox-Realforce-Keyboard-Plugin /mnt/c/Users/<you>/realforce-check
 ```
 
 ```powershell
