@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>REALFORCE actuation point (key)</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+
+<body>
+  <div class="row">
+    <label for="level">Point</label>
+    <select id="level" data-setting="level" data-default="1.5">
+      <option value="1.5">1.5 mm (light)</option>
+      <option value="2.2">2.2 mm (default)</option>
+      <option value="3.0">3.0 mm (deep)</option>
+      <option value="step">Step through 1.5, 2.2, 3.0</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="theme">Colours</label>
+    <select id="theme" data-setting="theme" data-default="mono">
+      <option value="mono">White on black</option>
+      <option value="level">Level colours (blue 1.5, green 2.2, red 3.0)</option>
+    </select>
+  </div>
+  <div class="help">
+    <p>Tip: put one key per point you use, for example 1.5 mm for games and 2.2 mm for typing. The key is lit while
+      the keyboard uses its point.</p>
+    <p>The change applies to all keys at once and lasts until the keyboard is unplugged; save it with the knob or
+      the "Save to Keyboard" key.</p>
+  </div>
+  <script src="pi.js"></script>
+</body>
+
+</html>

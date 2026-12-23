@@ -213,6 +213,23 @@ Added in step 5 (2026-12-23), by following `speckit-plan`.
   runbooks carry over.
 - **Alternatives considered**: Node.js with the MiraboxSpace template (no HID library the user already maintains).
 
+### Versions (checked 2026-12-23)
+
+- **Decision**: the newest release of everything, within uv's one-day `exclude-newer` cooldown: hidapi 0.16.0,
+  Pillow 13.0.0, websocket-client 1.9.2, PyInstaller 6.22.3, pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.8, websockets
+  17.4 (the floors in `pyproject.toml` are these releases); uv 0.14.0; Python 3.12.16, the newest 3.12 patch; GitHub
+  Actions pinned to the commit of their latest release (`gh api repos/<owner>/<repo>/releases/latest`):
+  actions/checkout v7.0.1, astral-sh/setup-uv v10.4.2, py-cov-action/python-coverage-comment-action v4.7,
+  actions/upload-artifact v7.0.2, actions/download-artifact v8.0.2, actions/attest-build-provenance v4.2.2; the dev
+  container on `mcr.microsoft.com/devcontainers/base:ubuntu26.04` with every feature at its latest release
+  (`devcontainer upgrade --dry-run` changes nothing).
+- **Rationale**: the user asked for the latest versions (2026-12-23); the cooldown stays as in the user's other
+  repositories.
+- **Alternatives considered**: Python 3.13 to 3.15 are out, but the skill's verified stack and the user's other
+  plugins are 3.12 (frozen with PyInstaller and run on this Stream Dock); a newer minor is untested in a Stream
+  Dock plugin binary, so 3.12 stays and the maintenance runbook revisits it. No native library is bundled that
+  needs published sources (no Linux build), so there are no source packages to update.
+
 ### The HID handle stays open
 
 - **Decision**: open the vendor collection on the first request and keep it open until the vendor software
