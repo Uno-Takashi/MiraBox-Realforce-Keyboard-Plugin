@@ -1,8 +1,9 @@
 """`Keyboard`: one keyboard for library users and the command line, with synchronous calls.
 
 Every call first asks the vendor-software watch (VendorAppRunning while REALFORCE CONNECT runs), opens the keyboard
-on first use and keeps it open until `close()`. Changes are read back; saves are limited to one per SAVE_INTERVAL
-within this object (the command line also keeps the time of the last save between runs).
+on first use and keeps it open until `close()`. Changes are read back; an unknown APC code blocks every write. Saves
+are limited to one per SAVE_INTERVAL within this object, and the HID transport's save guard (adapters/hid/transport)
+holds the same limit for the user's processes, between runs of the command line and the plugin.
 """
 
 from __future__ import annotations

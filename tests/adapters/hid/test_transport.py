@@ -124,5 +124,55 @@ def test_the_save_limit_comes_from_the_file_of_another_process(tmp_path):
     (tmp_path / "state" / t.SAVE_FILE).write_text(str(time.time()))
     with pytest.raises(TooSoon):
         transport(SimulatedKeyboard()).request(p.CMD_SAVE, tries=1)
-    (tmp_path / "state" / t.SAVE_FILE).write_text("not a number")
+    (tmp_path / "state" / t.SAVE_FILE).write_text("0")
     transport(SimulatedKeyboard()).request(p.CMD_SAVE, tries=1)
+
+
+@pytest.mark.parametrize("content", ["not a number", "nan", "inf", ""])
+def test_an_unreadable_save_record_refuses_the_save(tmp_path, content):
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import Refused
+
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / t.SAVE_FILE).write_text(content)
+    kb = SimulatedKeyboard()
+    with pytest.raises(Refused, match="last-save record"):
+        transport(kb).request(p.CMD_SAVE, tries=1)
+    assert not kb.sent
+
+
+def test_a_save_that_cannot_be_recorded_is_not_sent(tmp_path, monkeypatch):
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import Refused
+
+    (tmp_path / "blocker").write_text("a file where the folder should be")
+    monkeypatch.setenv(t.STATE_DIR_ENV, str(tmp_path / "blocker"))
+    kb = SimulatedKeyboard()
+    with pytest.raises(Refused, match="cannot record"):
+        transport(kb).request(p.CMD_SAVE, tries=1)
+    assert not kb.sent
+
+
+def test_a_save_record_from_the_future_blocks_ten_seconds_at_most(tmp_path):
+    import time
+
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import TooSoon
+
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / t.SAVE_FILE).write_text(str(time.time() + 3600))  # the clock went back an hour
+    with pytest.raises(TooSoon) as e:
+        transport(SimulatedKeyboard()).request(p.CMD_SAVE, tries=1)
+    assert e.value.seconds_left <= 10
+
+
+def test_the_save_record_lives_in_a_per_user_folder(monkeypatch, tmp_path):
+    from realforce_keyboard.adapters.hid import transport as t
+
+    monkeypatch.delenv(t.STATE_DIR_ENV)
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path / "run"))
+    assert t.save_guard.path(platform="linux") == tmp_path / "run" / "realforce-keyboard" / t.SAVE_FILE
+    monkeypatch.delenv("XDG_RUNTIME_DIR")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    assert t.save_guard.path(platform="darwin") == tmp_path / "home" / ".cache" / "realforce-keyboard" / t.SAVE_FILE
+    assert t.save_guard.path(platform="win32").name == t.SAVE_FILE

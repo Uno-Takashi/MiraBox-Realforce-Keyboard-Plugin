@@ -183,3 +183,9 @@ def test_the_command_line_as_a_subprocess_without_pillow_or_websocket(tmp_path):
         [sys.executable, "-c", probe], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_a_scenario_without_the_simulator_flag_is_refused():
+    err = io.StringIO()
+    code = app.main(["--scenario", "perkey", "status"], io.StringIO(), err, backend=bus(SimulatedKeyboard()))
+    assert code == 2 and "--simulator" in err.getvalue()

@@ -446,6 +446,10 @@ def test_a_failed_save():
     rig.monitor.save(results.append)
     rig.runner.run_all()
     assert results == [False] and rig.view.unsaved and not rig.view.saving
+    assert rig.view.blocked and not rig.view.writable  # an unexpected answer: no changes until a good read
+    rig.monitor.refresh()
+    rig.runner.run_all()
+    assert rig.view.writable
     rig.clock.advance(10)
     rig.kb.fail_save.append(NoKeyboard("gone"))
     rig.monitor.save(results.append)
@@ -635,3 +639,47 @@ def test_launching_the_vendor_software_stands_down_at_once():
     rig.scheduler.fire("watch")
     rig.runner.run_all()
     assert rig.view.connection == CONNECTED
+
+
+# --- re-review fixes (PR #1) ---
+
+
+def test_the_last_control_leaving_right_after_the_connect_keeps_the_watch():
+    rig = Rig(FakeKeyboard())
+
+    class LeavingLog(Log):
+        def info(self, m):
+            super().info(m)
+            if m.startswith("connected"):
+                rig.monitor.unsubscribe("k")  # willDisappear arrives just as the keyboard is opened
+
+    rig.monitor._log = LeavingLog()
+    rig.start()
+    session = rig.gateway.sessions[0]
+    assert not session.closed and "realforce-keyboard:watch" in rig.scheduler.intervals  # never open and unwatched
+    rig.watch.name = "REALFORCE CONNECT.exe"
+    rig.scheduler.fire("watch")
+    rig.runner.run_all()
+    assert session.closed and rig.scheduler.intervals == {}
+
+
+def test_a_dropped_save_without_a_callback_is_not_left_saving():
+    rig = connected()
+    rig.monitor.toggle_key_lock()
+    rig.runner.run_all()
+    rig.kb.fail_writes.append(BadAnswer("status 0x01"))
+    rig.monitor.toggle_swap()
+    assert rig.monitor.save() == SAVING  # no callback
+    rig.runner.run_all()
+    assert not rig.view.saving and rig.kb.saves == 0
+
+
+@pytest.mark.parametrize("error", [BadAnswer("status 0x01"), NoAnswer("lost")])
+def test_an_odd_answer_to_a_save_blocks_writes(error):
+    rig = connected()
+    rig.monitor.toggle_swap()
+    rig.runner.run_all()
+    rig.kb.fail_save.append(error)
+    rig.monitor.save()
+    rig.runner.run_all()
+    assert rig.view.blocked and not rig.monitor.toggle_key_lock()

@@ -8,13 +8,15 @@ value back before anything is written again). One request at a time for the whol
 
 Saves (0x04, a flash write) pass `save_guard` here too, the one choke point every frame passes: at most one per
 SAVE_INTERVAL for the whole process, recorded before the frame is sent (a lost or refused answer still counts), and
-shared with other processes (the plugin and the command line) through a file holding the wall-clock time of the
-last save (REALFORCE_KEYBOARD_STATE_DIR, default the temporary folder).
+shared with the user's other processes (the plugin and the command line) through a file holding the wall-clock time
+of the last save, in a per-user folder (`SaveGuard.path`). It fails closed (see `SaveGuard`).
 """
 
 from __future__ import annotations
 
+import math
 import os
+import sys
 import tempfile
 import threading
 import time
@@ -34,38 +36,59 @@ SAVE_FILE = "realforce-keyboard-last-save"
 
 
 class SaveGuard:
-    """The save limit of this process and of the others on this machine (see the module docstring)."""
+    """The save limit of this process and of the user's other processes (see the module docstring).
+
+    It fails closed: a record that exists but cannot be read or is not a time, or a save time that cannot be written,
+    refuses the save. A record from the future (the clock went back) counts as now, so it blocks for SAVE_INTERVAL at
+    most. The record lives in a folder of the user's own: REALFORCE_KEYBOARD_STATE_DIR, else %TEMP% on Windows (per
+    user), else $XDG_RUNTIME_DIR or ~/.cache, in a "realforce-keyboard" folder.
+    """
 
     def __init__(self, clock: Callable[[], float] = time.time):
         self.clock = clock
         self._last: float | None = None
 
-    def path(self) -> Path:
-        return Path(os.environ.get(STATE_DIR_ENV) or tempfile.gettempdir()) / SAVE_FILE
+    def path(self, platform: str | None = None) -> Path:
+        override = os.environ.get(STATE_DIR_ENV)
+        if override:
+            return Path(override) / SAVE_FILE
+        if (platform or sys.platform) == "win32":
+            return Path(tempfile.gettempdir()) / SAVE_FILE
+        runtime = os.environ.get("XDG_RUNTIME_DIR")
+        base = Path(runtime) if runtime else Path.home() / ".cache"
+        return base / "realforce-keyboard" / SAVE_FILE
 
-    def last(self) -> float | None:
-        """The latest save known here or in the shared file."""
-        times = [self._last] if self._last is not None else []
+    def _recorded(self, path: Path) -> float | None:
+        """The time in the record, None when there is none; Refused when it exists but cannot be read."""
         try:
-            times.append(float(self.path().read_text(encoding="utf-8")))
-        except (OSError, ValueError):
-            pass
-        return max(times) if times else None
+            text = path.read_text(encoding="utf-8")
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        except OSError as e:
+            raise Refused(f"cannot read the last-save record {path}: {e}; refusing to save") from e
+        try:
+            value = float(text)
+        except ValueError:
+            value = math.nan
+        if not math.isfinite(value):
+            raise Refused(f"the last-save record {path} holds no time; refusing to save (delete it to save again)")
+        return value
 
     def admit(self) -> None:
-        """Allow one save now and record it (TooSoon within SAVE_INTERVAL of the last one)."""
+        """Allow one save now and record it before it is sent (TooSoon within SAVE_INTERVAL of the last one)."""
         now = self.clock()
-        last = self.last()
+        path = self.path()
+        times = [t for t in (self._last, self._recorded(path)) if t is not None]
+        last = min(max(times), now) if times else None
         left = save_seconds_left(now, last)
         if left > 0:
             raise TooSoon(save_verdict(now, last) or "too soon", left)
-        self._last = now
         try:
-            path = self.path()
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(str(now), encoding="utf-8")
-        except OSError:  # the limit still holds for this process
-            pass
+        except OSError as e:
+            raise Refused(f"cannot record the save time in {path}: {e}; refusing to save") from e
+        self._last = now
 
     def forget(self) -> None:
         """Forget this process's last save (tests; a new process starts so)."""

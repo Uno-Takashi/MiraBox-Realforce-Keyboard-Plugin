@@ -34,7 +34,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="realforce-keyboard", description="REALFORCE R2A / R2SA 112JP (unofficial)")
     parser.add_argument("--simulator", action="store_true", help="a simulated keyboard instead of the real one")
     parser.add_argument(
-        "--scenario", default="1", help="the simulator's scenario (1, multi, perkey, unknown-model, ...)"
+        "--scenario", default=None, help="with --simulator: the scenario (1, multi, perkey, unknown-model, ...)"
     )
     parser.add_argument("--keyboard", default="", metavar="ID", help="a keyboard id from `list` (default: the first)")
     parser.add_argument("--timing", action="store_true", help="print how long the command took")
@@ -83,8 +83,11 @@ def main(
     start = time.monotonic()
     try:
         environ = dict(os.environ)
+        if args.scenario is not None and not args.simulator:  # never fall through to the real keyboard
+            err.write("realforce-keyboard: --scenario needs --simulator\n")
+            return 2
         if args.simulator:
-            name = args.scenario.strip().lower()
+            name = (args.scenario if args.scenario is not None else "1").strip().lower()
             if name not in library.SCENARIOS:  # "--simulator --scenario off" must not reach the real keyboard
                 err.write(f"realforce-keyboard: --scenario takes one of {', '.join(library.SCENARIOS)}\n")
                 return 2

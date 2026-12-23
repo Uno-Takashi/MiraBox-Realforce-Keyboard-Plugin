@@ -537,26 +537,26 @@ class KeyboardMonitor:
             self._log_once(f"cannot read the keyboard's device info: {e}")
             self._update(connection=NOT_CONNECTED, keyboards=len(found.keyboards), others=found.others)
             return None
-        with self._lock:
-            orphan = not self._subscribers
+        with self._lock:  # the check and the assignment together: a control leaving in between would leave the
+            orphan = not self._subscribers  # handle open with no watch (constitution Principle I)
+            if not orphan:
+                self._session = session
+                unsaved = self._view.unsaved and not self._lost
+                self._lost = False
+                self._view = replace(
+                    self._view,
+                    info=session.info,
+                    keyboards=len(found.keyboards),
+                    others=found.others,
+                    vendor_app=None,
+                    unsaved=unsaved,
+                )
         if orphan:  # the last control left while the keyboard was being opened: keep nothing open unwatched
             session.close()
             self._stop_watch_if_idle()
             return None
         self._log.info(f"connected: {found.keyboards[0].name}, model {session.info.model_code}")
         self._last_logged = None
-        with self._lock:
-            self._session = session
-            unsaved = self._view.unsaved and not self._lost
-            self._lost = False
-            self._view = replace(
-                self._view,
-                info=session.info,
-                keyboards=len(found.keyboards),
-                others=found.others,
-                vendor_app=None,
-                unsaved=unsaved,
-            )
         return session
 
     def _do_poll(self) -> None:
@@ -620,9 +620,11 @@ class KeyboardMonitor:
             self._log.warning(f"{plan.what if plan else which}: refused by the write gate: {e}")
             ok = False
         dropped_saves: list[ResultCallback] = []
+        save_dropped = False
         with self._lock:
             if not ok and self._save_wanted:  # do not save next to a change that failed
                 self._save_wanted = False
+                save_dropped = True
                 dropped_saves, self._save_callbacks = self._save_callbacks, []
             if which == "key_lock" and self._want_key_lock == value:
                 self._want_key_lock = None
@@ -646,7 +648,7 @@ class KeyboardMonitor:
                 unsaved=v.unsaved or (ok and plan is not None),
                 not_applied=not ok,
                 blocked=v.blocked or blocked,
-                saving=v.saving and not dropped_saves,
+                saving=v.saving and not save_dropped,
             )
         self._publish()
         self._finish(callbacks, result)
@@ -673,6 +675,7 @@ class KeyboardMonitor:
             return
         ok = False
         too_soon = False
+        blocked = False
         try:
             session.save()
             ok = True
@@ -683,13 +686,22 @@ class KeyboardMonitor:
         except TooSoon as e:  # the process-wide limit (another save from this machine)
             self._log.warning(f"save: {e}")
             too_soon = True
+        except (BadAnswer, NoAnswer) as e:  # unexpected: stop changing the keyboard until it is read again
+            self._log.warning(f"save: {e}")
+            blocked = True
         except KeyboardError as e:
             self._log.warning(f"save: {e}")
         with self._lock:
             v = self._view
             if too_soon:
                 self._wait_until = self._clock() + self.wait_time
-            self._view = replace(v, saving=False, unsaved=v.unsaved and not ok, wait=v.wait or too_soon)
+            self._view = replace(
+                v,
+                saving=False,
+                unsaved=v.unsaved and not ok,
+                wait=v.wait or too_soon,
+                blocked=v.blocked or blocked,
+            )
         if ok:
             self._log.info("saved to the keyboard")
         self._publish()
