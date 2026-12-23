@@ -52,6 +52,8 @@ exclude_also = [
 line-length = 120
 target-version = "py312"
 src = ["src", "."]
+# Spec Kit's own scripts are kept as `specify init` wrote them.
+extend-exclude = [".specify"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
