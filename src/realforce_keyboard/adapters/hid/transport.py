@@ -9,7 +9,8 @@ value back before anything is written again). One request at a time for the whol
 Saves (0x04, a flash write) pass `save_guard` here too, the one choke point every frame passes: at most one per
 SAVE_INTERVAL for the whole process, recorded before the frame is sent (a lost or refused answer still counts), and
 shared with the user's other processes (the plugin and the command line) through a file holding the wall-clock time
-of the last save, in a per-user folder (`SaveGuard.path`). It fails closed (see `SaveGuard`).
+of the last save, in a per-user folder (`SaveGuard.path`), written atomically under a lock file. It fails closed
+(see `SaveGuard`).
 """
 
 from __future__ import annotations
@@ -20,12 +21,13 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 from ...domain.errors import BadAnswer, NoAnswer, Refused, TooSoon
-from ...domain.gate import frame_verdict, save_seconds_left, save_verdict
+from ...domain.gate import SAVE_INTERVAL, frame_verdict, save_seconds_left, save_verdict
 from ...domain.protocol import CMD_DEVICE_INFO, CMD_SAVE, FRAME_SIZE, Answer, command_name, parse_answer, request
 
 lock = threading.RLock()
@@ -38,10 +40,13 @@ SAVE_FILE = "realforce-keyboard-last-save"
 class SaveGuard:
     """The save limit of this process and of the user's other processes (see the module docstring).
 
-    It fails closed: a record that exists but cannot be read or is not a time, or a save time that cannot be written,
-    refuses the save. A record from the future (the clock went back) counts as now, so it blocks for SAVE_INTERVAL at
-    most. The record lives in a folder of the user's own: REALFORCE_KEYBOARD_STATE_DIR, else %TEMP% on Windows (per
-    user), else $XDG_RUNTIME_DIR or ~/.cache, in a "realforce-keyboard" folder.
+    It fails closed. A record that cannot be read refuses the save; a record that holds no time (a damaged file)
+    counts from when it was written (its modification time), so it blocks for SAVE_INTERVAL; a save time that
+    cannot be written refuses the save. A record from the future (the clock went back) restarts the interval from
+    now: it blocks for SAVE_INTERVAL once. The record is written atomically (a temporary file and a rename) under a
+    lock file, so a plugin press and a command-line save at the same instant cannot both pass. The record lives in a
+    folder of the user's own: REALFORCE_KEYBOARD_STATE_DIR, else %TEMP% on Windows (per user), else
+    $XDG_RUNTIME_DIR or ~/.cache, in a "realforce-keyboard" folder.
     """
 
     def __init__(self, clock: Callable[[], float] = time.time):
@@ -59,7 +64,7 @@ class SaveGuard:
         return base / "realforce-keyboard" / SAVE_FILE
 
     def _recorded(self, path: Path) -> float | None:
-        """The time in the record, None when there is none; Refused when it exists but cannot be read."""
+        """The time of the last save in the record (None when there is none). Refused when it cannot be read."""
         try:
             text = path.read_text(encoding="utf-8")
         except (FileNotFoundError, NotADirectoryError):
@@ -70,25 +75,84 @@ class SaveGuard:
             value = float(text)
         except ValueError:
             value = math.nan
-        if not math.isfinite(value):
-            raise Refused(f"the last-save record {path} holds no time; refusing to save (delete it to save again)")
-        return value
+        if math.isfinite(value):
+            return value
+        try:  # damaged: count from when it was written
+            return path.stat().st_mtime
+        except OSError as e:
+            raise Refused(f"cannot read the last-save record {path}: {e}; refusing to save") from e
+
+    @staticmethod
+    def _write(path: Path, value: float) -> None:
+        """Write the record atomically: a temporary file in the same folder, then a rename."""
+        temporary = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        try:
+            temporary.write_text(str(value), encoding="utf-8")
+            os.replace(temporary, path)
+        except OSError as e:
+            try:
+                temporary.unlink()
+            except OSError:
+                pass
+            raise Refused(f"cannot record the save time in {path}: {e}; refusing to save") from e
+
+    @staticmethod
+    @contextmanager
+    def _locked(path: Path) -> Iterator[None]:
+        """An exclusive lock on the record's lock file, between processes and threads (Refused if it fails)."""
+        lock_path = path.with_name(path.name + ".lock")
+        try:
+            handle = open(lock_path, "a+b")  # closed in the finally below
+        except OSError as e:
+            raise Refused(f"cannot record the save time: cannot open {lock_path}: {e}; refusing to save") from e
+        try:
+            try:
+                if sys.platform == "win32":  # pragma: no cover - Windows only (CI runs the tests there)
+                    import msvcrt
+
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            except OSError as e:  # pragma: no cover - a lock that cannot be taken
+                raise Refused(f"cannot lock the last-save record {lock_path}: {e}; refusing to save") from e
+            yield
+        finally:
+            if sys.platform == "win32":  # pragma: no cover - Windows only
+                import msvcrt
+
+                try:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+            handle.close()  # releases flock on POSIX
 
     def admit(self) -> None:
         """Allow one save now and record it before it is sent (TooSoon within SAVE_INTERVAL of the last one)."""
-        now = self.clock()
         path = self.path()
-        times = [t for t in (self._last, self._recorded(path)) if t is not None]
-        last = min(max(times), now) if times else None
-        left = save_seconds_left(now, last)
-        if left > 0:
-            raise TooSoon(save_verdict(now, last) or "too soon", left)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(str(now), encoding="utf-8")
         except OSError as e:
             raise Refused(f"cannot record the save time in {path}: {e}; refusing to save") from e
-        self._last = now
+        with self._locked(path):
+            now = self.clock()
+            times = [t for t in (self._last, self._recorded(path)) if t is not None]
+            last = max(times) if times else None
+            if last is not None and last > now:  # the clock went back: restart the interval from now, once
+                self._write(path, now)
+                self._last = now
+                raise TooSoon(
+                    f"the last save is recorded in the future (the clock went back): wait {SAVE_INTERVAL:.0f} s",
+                    SAVE_INTERVAL,
+                )
+            left = save_seconds_left(now, last)
+            if left > 0:
+                raise TooSoon(save_verdict(now, last) or "too soon", left)
+            self._write(path, now)
+            self._last = now
 
     def forget(self) -> None:
         """Forget this process's last save (tests; a new process starts so)."""

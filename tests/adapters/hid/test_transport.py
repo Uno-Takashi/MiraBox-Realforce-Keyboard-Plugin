@@ -129,12 +129,41 @@ def test_the_save_limit_comes_from_the_file_of_another_process(tmp_path):
 
 
 @pytest.mark.parametrize("content", ["not a number", "nan", "inf", ""])
-def test_an_unreadable_save_record_refuses_the_save(tmp_path, content):
+def test_a_damaged_save_record_blocks_ten_seconds_from_when_it_was_written(tmp_path, content):
+    import os
+    import time
+
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import TooSoon
+
+    record = tmp_path / "state" / t.SAVE_FILE
+    record.parent.mkdir()
+    record.write_text(content)
+    kb = SimulatedKeyboard()
+    with pytest.raises(TooSoon):  # written just now: fail closed for 10 s
+        transport(kb).request(p.CMD_SAVE, tries=1)
+    assert not kb.sent
+    old = time.time() - 20
+    os.utime(record, (old, old))
+    transport(kb).request(p.CMD_SAVE, tries=1)  # 20 s later: allowed, and the record is a time again
+    assert float(record.read_text()) > old and kb.saves == 1
+
+
+def test_an_unreadable_save_record_refuses_the_save(tmp_path, monkeypatch):
     from realforce_keyboard.adapters.hid import transport as t
     from realforce_keyboard.domain.errors import Refused
 
-    (tmp_path / "state").mkdir()
-    (tmp_path / "state" / t.SAVE_FILE).write_text(content)
+    record = tmp_path / "state" / t.SAVE_FILE
+    record.parent.mkdir()
+    record.write_text("1")
+    real = t.Path.read_text
+
+    def denied(self, *args, **kwargs):
+        if self == record:
+            raise PermissionError("denied")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(t.Path, "read_text", denied)
     kb = SimulatedKeyboard()
     with pytest.raises(Refused, match="last-save record"):
         transport(kb).request(p.CMD_SAVE, tries=1)
@@ -154,16 +183,64 @@ def test_a_save_that_cannot_be_recorded_is_not_sent(tmp_path, monkeypatch):
 
 
 def test_a_save_record_from_the_future_blocks_ten_seconds_at_most(tmp_path):
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import TooSoon
+    from realforce_keyboard.domain.gate import SAVE_INTERVAL
+
+    now = [1_000_000.0]
+    guard = t.SaveGuard(clock=lambda: now[0])
+    record = tmp_path / "state" / t.SAVE_FILE
+    record.parent.mkdir()
+    record.write_text(str(now[0] + 3600))  # the clock went back an hour
+    with pytest.raises(TooSoon) as e:
+        guard.admit()
+    assert e.value.seconds_left == SAVE_INTERVAL
+    assert float(record.read_text()) == now[0]  # the interval restarts from now
+    now[0] += SAVE_INTERVAL
+    guard.admit()  # 10 s later, not an hour later
+
+
+def test_the_record_is_written_atomically(tmp_path):
+    from realforce_keyboard.adapters.hid import transport as t
+
+    t.SaveGuard().admit()
+    folder = tmp_path / "state"
+    assert [p.name for p in folder.iterdir() if p.name.endswith(".tmp")] == []
+    assert float((folder / t.SAVE_FILE).read_text()) > 0
+
+
+def test_two_processes_saving_at_once_admit_one(tmp_path, monkeypatch):
+    import threading
     import time
 
     from realforce_keyboard.adapters.hid import transport as t
     from realforce_keyboard.domain.errors import TooSoon
 
-    (tmp_path / "state").mkdir()
-    (tmp_path / "state" / t.SAVE_FILE).write_text(str(time.time() + 3600))  # the clock went back an hour
-    with pytest.raises(TooSoon) as e:
-        transport(SimulatedKeyboard()).request(p.CMD_SAVE, tries=1)
-    assert e.value.seconds_left <= 10
+    real = t.SaveGuard._recorded
+
+    def slow(self, path):
+        value = real(self, path)
+        time.sleep(0.05)  # a slow read: without a lock every guard sees no record
+        return value
+
+    monkeypatch.setattr(t.SaveGuard, "_recorded", slow)
+    admitted, refused = [], []
+    barrier = threading.Barrier(4)
+
+    def save():
+        barrier.wait()
+        try:
+            t.SaveGuard().admit()  # a guard each: like separate processes
+            admitted.append(1)
+        except TooSoon:
+            refused.append(1)
+
+    threads = [threading.Thread(target=save) for _ in range(4)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    assert len(admitted) == 1 and len(refused) == 3
 
 
 def test_the_save_record_lives_in_a_per_user_folder(monkeypatch, tmp_path):
@@ -173,6 +250,6 @@ def test_the_save_record_lives_in_a_per_user_folder(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path / "run"))
     assert t.save_guard.path(platform="linux") == tmp_path / "run" / "realforce-keyboard" / t.SAVE_FILE
     monkeypatch.delenv("XDG_RUNTIME_DIR")
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(t.Path, "home", classmethod(lambda cls: tmp_path / "home"))  # HOME or USERPROFILE
     assert t.save_guard.path(platform="darwin") == tmp_path / "home" / ".cache" / "realforce-keyboard" / t.SAVE_FILE
     assert t.save_guard.path(platform="win32").name == t.SAVE_FILE

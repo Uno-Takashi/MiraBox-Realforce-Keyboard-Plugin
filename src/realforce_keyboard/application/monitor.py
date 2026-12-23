@@ -701,6 +701,7 @@ class KeyboardMonitor:
                 unsaved=v.unsaved and not ok,
                 wait=v.wait or too_soon,
                 blocked=v.blocked or blocked,
+                not_applied=v.not_applied or blocked,  # "NOT APPLIED", not a read error: no read failed
             )
         if ok:
             self._log.info("saved to the keyboard")

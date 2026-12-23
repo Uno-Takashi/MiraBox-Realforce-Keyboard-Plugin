@@ -135,3 +135,8 @@ def test_keys_in_dimmed_states(kind):
 def test_keys_keep_showing_the_keyboards_state_after_a_failed_change():
     # the pressed key gets showAlert; only the knob writes "NOT APPLIED" (the view does not say which change failed)
     assert key("keylock", view(not_applied=True)).caption == "UNLOCKED"
+
+
+def test_a_failed_save_reads_not_applied_on_the_knob():
+    p = knob(view(unsaved=True, not_applied=True, blocked=True))
+    assert p.caption == "NOT APPLIED"

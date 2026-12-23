@@ -683,3 +683,4 @@ def test_an_odd_answer_to_a_save_blocks_writes(error):
     rig.monitor.save()
     rig.runner.run_all()
     assert rig.view.blocked and not rig.monitor.toggle_key_lock()
+    assert rig.view.not_applied  # shown as "NOT APPLIED", not as a read error
