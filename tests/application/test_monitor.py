@@ -684,3 +684,38 @@ def test_an_odd_answer_to_a_save_blocks_writes(error):
     rig.runner.run_all()
     assert rig.view.blocked and not rig.monitor.toggle_key_lock()
     assert rig.view.not_applied  # shown as "NOT APPLIED", not as a read error
+
+
+# --- fourth-review fixes (PR #1) ---
+
+
+def test_an_unexpected_error_while_saving_clears_saving():
+    rig = connected()
+    rig.monitor.toggle_swap()
+    rig.runner.run_all()
+    rig.kb.fail_save.append(ValueError("cannot decode the record"))
+    results = []
+    rig.monitor.save(results.append)
+    rig.runner.run_all()
+    assert results == [False] and not rig.view.saving and rig.view.unsaved
+    rig.clock.advance(10)
+    assert rig.monitor.save() == SAVING  # later saves still work
+    rig.runner.run_all()
+    assert rig.kb.saves == 1
+
+
+def test_a_successful_save_clears_not_applied():
+    rig = connected()
+    rig.monitor.toggle_swap()
+    rig.runner.run_all()
+    rig.kb.fail_save.append(NoAnswer("lost"))
+    rig.monitor.save()
+    rig.runner.run_all()
+    assert rig.view.not_applied and rig.view.blocked
+    rig.monitor.refresh()
+    rig.runner.run_all()
+    rig.clock.advance(10)
+    assert rig.monitor.save() == SAVING
+    rig.runner.run_all()
+    assert not rig.view.not_applied and not rig.view.unsaved and rig.kb.saves == 1
+    assert rig.monitor.save() == NOTHING

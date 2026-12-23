@@ -1,5 +1,7 @@
 """The wire: one request at a time, every frame through the gate, the answer matched to the request."""
 
+import sys
+
 import pytest
 
 from realforce_keyboard.adapters.hid.transport import Transport
@@ -200,13 +202,64 @@ def test_a_save_record_from_the_future_blocks_ten_seconds_at_most(tmp_path):
     guard.admit()  # 10 s later, not an hour later
 
 
-def test_the_record_is_written_atomically(tmp_path):
+def test_a_record_that_cannot_be_replaced_refuses_and_leaves_the_old_one(tmp_path, monkeypatch):
     from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import Refused
 
-    t.SaveGuard().admit()
+    record = tmp_path / "state" / t.SAVE_FILE
+    record.parent.mkdir()
+    record.write_text("0")
+
+    def denied(src, dst):
+        raise PermissionError("in use")
+
+    monkeypatch.setattr(t.os, "replace", denied)
+    kb = SimulatedKeyboard()
+    with pytest.raises(Refused, match="cannot record"):
+        transport(kb).request(p.CMD_SAVE, tries=1)
+    assert record.read_text() == "0"  # the old record is untouched
+    assert [x.name for x in record.parent.iterdir() if x.name.endswith(".tmp")] == []
+    assert not kb.sent
+
+
+def test_a_record_that_is_not_utf8_counts_as_damaged(tmp_path):
+    import os
+    import time
+
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import TooSoon
+
+    record = tmp_path / "state" / t.SAVE_FILE
+    record.parent.mkdir()
+    record.write_bytes(b"\xff\xfe1\x00")  # UTF-16 from PowerShell 5.1: "0" > file
+    kb = SimulatedKeyboard()
+    with pytest.raises(TooSoon):
+        transport(kb).request(p.CMD_SAVE, tries=1)
+    old = time.time() - 20
+    os.utime(record, (old, old))
+    transport(kb).request(p.CMD_SAVE, tries=1)
+    assert kb.saves == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="flock: POSIX only (msvcrt.locking gives up after 10 s itself)")
+def test_a_lock_held_too_long_refuses_instead_of_waiting_forever(tmp_path, monkeypatch):
+    import fcntl
+
+    from realforce_keyboard.adapters.hid import transport as t
+    from realforce_keyboard.domain.errors import Refused
+
     folder = tmp_path / "state"
-    assert [p.name for p in folder.iterdir() if p.name.endswith(".tmp")] == []
-    assert float((folder / t.SAVE_FILE).read_text()) > 0
+    folder.mkdir()
+    holder = open(folder / (t.SAVE_FILE + ".lock"), "a+b")  # another process holds the lock
+    fcntl.flock(holder.fileno(), fcntl.LOCK_EX)
+    monkeypatch.setattr(t.SaveGuard, "lock_timeout", 0.2)
+    kb = SimulatedKeyboard()
+    try:
+        with pytest.raises(Refused, match="cannot lock"):
+            transport(kb).request(p.CMD_SAVE, tries=1)
+    finally:
+        holder.close()
+    assert not kb.sent
 
 
 def test_two_processes_saving_at_once_admit_one(tmp_path, monkeypatch):

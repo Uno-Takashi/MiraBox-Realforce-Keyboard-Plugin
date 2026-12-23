@@ -691,6 +691,8 @@ class KeyboardMonitor:
             blocked = True
         except KeyboardError as e:
             self._log.warning(f"save: {e}")
+        except Exception as e:  # a bug must not leave "SAVING..." on the controls or the callbacks waiting
+            self._log.error(f"save: {e!r}")
         with self._lock:
             v = self._view
             if too_soon:
@@ -701,7 +703,7 @@ class KeyboardMonitor:
                 unsaved=v.unsaved and not ok,
                 wait=v.wait or too_soon,
                 blocked=v.blocked or blocked,
-                not_applied=v.not_applied or blocked,  # "NOT APPLIED", not a read error: no read failed
+                not_applied=blocked or (v.not_applied and not ok),  # "NOT APPLIED" until a save succeeds
             )
         if ok:
             self._log.info("saved to the keyboard")

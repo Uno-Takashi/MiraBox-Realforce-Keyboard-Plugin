@@ -49,6 +49,8 @@ class SaveGuard:
     $XDG_RUNTIME_DIR or ~/.cache, in a "realforce-keyboard" folder.
     """
 
+    lock_timeout = 10.0  # seconds to wait for the lock file (Windows' msvcrt.locking gives up after about 10 s too)
+
     def __init__(self, clock: Callable[[], float] = time.time):
         self.clock = clock
         self._last: float | None = None
@@ -69,6 +71,8 @@ class SaveGuard:
             text = path.read_text(encoding="utf-8")
         except (FileNotFoundError, NotADirectoryError):
             return None
+        except UnicodeDecodeError:  # not UTF-8 (UTF-16 from PowerShell 5.1, stale data): damaged
+            text = ""
         except OSError as e:
             raise Refused(f"cannot read the last-save record {path}: {e}; refusing to save") from e
         try:
@@ -96,9 +100,8 @@ class SaveGuard:
                 pass
             raise Refused(f"cannot record the save time in {path}: {e}; refusing to save") from e
 
-    @staticmethod
     @contextmanager
-    def _locked(path: Path) -> Iterator[None]:
+    def _locked(self, path: Path) -> Iterator[None]:
         """An exclusive lock on the record's lock file, between processes and threads (Refused if it fails)."""
         lock_path = path.with_name(path.name + ".lock")
         try:
@@ -115,8 +118,16 @@ class SaveGuard:
                 else:
                     import fcntl
 
-                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-            except OSError as e:  # pragma: no cover - a lock that cannot be taken
+                    deadline = time.monotonic() + self.lock_timeout
+                    while True:  # never wait forever: the caller holds transport.lock
+                        try:
+                            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            break
+                        except BlockingIOError:
+                            if time.monotonic() >= deadline:
+                                raise
+                            time.sleep(0.05)
+            except OSError as e:
                 raise Refused(f"cannot lock the last-save record {lock_path}: {e}; refusing to save") from e
             yield
         finally:
