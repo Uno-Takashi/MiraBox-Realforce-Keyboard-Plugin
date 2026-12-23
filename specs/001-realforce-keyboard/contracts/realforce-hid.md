@@ -26,8 +26,9 @@ the user-facing protocol document: `docs/protocol.md`.
   lost, the value is read before anything is written again.
 - `connect` enumerates again and opens only a path that passes `open_verdict` (interface 2 with the vendor usage,
   or interface `-1` when the platform reports none).
-- Saves pass a process-wide guard in `Transport.send` (one per 10 s, recorded before sending, shared with the
-  command line and the plugin through a file in the temporary folder).
+- Saves pass a guard in `Transport.send` (one per 10 s, recorded before sending, shared with the user's command
+  line and plugin through a file in a per-user folder). It fails closed: a record that cannot be read or holds no
+  time, or a save time that cannot be written, refuses the save; a record from the future counts as now.
 
 ## Frames
 
@@ -52,9 +53,10 @@ timeout).
 | save to the keyboard | write (flash) | `AA AA 04 00 00` | none | knob press, save key, CLI `save` | upstream (rf_rgb), simulator only |
 
 Writes are refused unless the device info read on this connection gave a model code in
-`domain/models.KNOWN_MODEL_CODES` (the code ends at the first byte below `0x20`; an undecodable answer is an unknown
-model), and while the APC read gives a code that is neither a level nor per-key mode (from the model table of the installed vendor software; the R2SA-JP3-BK's code is
-confirmed in hardware step 2).
+`domain/models.KNOWN_MODEL_CODES` (from the model table of the installed vendor software; whether the R2SA-JP3-BK's
+code is among them is not confirmed yet: hardware step 2). The model code ends at the first byte below `0x20`; an
+undecodable answer is an unknown model. Writes and saves are also refused while the APC read gives a code that is
+neither a level nor per-key mode.
 
 ## Errors and limits
 

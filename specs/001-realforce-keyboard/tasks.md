@@ -216,3 +216,12 @@ is sent to the real keyboard in any of these phases; T050 is the first time, wit
 - [x] T063 Pin `hidapi==0.16.0` in `docs/hardware-check.md` and `docs/development.md` (review 11)
 - [x] T064 Correct the padding source in `docs/protocol.md` and the device-info timing in `README.md` (review 12)
 
+## Phase 12: Re-review fixes (PR #1)
+
+- [x] T065 Check for a remaining control and store the session in one locked step, logging afterwards, in `src/realforce_keyboard/application/monitor.py` (re-review 1)
+- [x] T066 Make the save guard fail closed (unreadable record, no time in it, write failure), clamp a future record to now, and keep the record in a per-user folder, in `adapters/hid/transport.py` (re-review 2)
+- [x] T067 Clear "saving" with a boolean when a save is dropped after a failed write, in `application/monitor.py` (re-review 3)
+- [x] T068 Block writes after a refused or unanswered save, in `application/monitor.py` (re-review 4)
+- [x] T069 Refuse `--scenario` without `--simulator`, in `adapters/cli/app.py` (re-review 5)
+- [x] T070 Correct `application/keyboard.py`, `contracts/realforce-hid.md` and `docs/protocol.md` on the save guard and the model codes (re-review 6)
+
