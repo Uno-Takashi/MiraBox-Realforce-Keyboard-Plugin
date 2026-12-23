@@ -75,7 +75,7 @@ def test_the_last_subscriber_stops_polling_but_keeps_the_handle():
     assert rig.scheduler.intervals
     rig.monitor.unsubscribe("k2")
     rig.monitor.unsubscribe("nobody")
-    assert rig.scheduler.intervals == {}
+    assert list(rig.scheduler.intervals) == ["realforce-keyboard:watch"]  # the handle is open: keep watching
     assert not rig.gateway.sessions[0].closed
     rig.monitor.close()
     assert rig.gateway.sessions[0].closed
@@ -486,3 +486,48 @@ def test_a_lost_answer_on_a_poll_is_logged_once():
         rig.monitor.refresh()
         rig.runner.run_all()
     assert sum("lost" in m for _, m in rig.log.lines) == 1
+
+
+# --- no control visible (T052: Constitution I, FR-010, FR-014) ---
+
+
+def test_the_watch_keeps_running_while_the_handle_is_open():
+    rig = connected()
+    rig.monitor.unsubscribe("k")
+    assert list(rig.scheduler.intervals) == ["realforce-keyboard:watch"]  # polling stopped, the watch did not
+    reads = rig.kb.reads
+    rig.scheduler.fire("watch")
+    rig.runner.run_all()
+    assert rig.kb.reads == reads  # no control visible: nothing is read
+    rig.watch.name = "REALFORCE CONNECT.exe"
+    rig.scheduler.fire("watch")
+    rig.runner.run_all()
+    assert rig.gateway.sessions[0].closed and rig.view.connection == VENDOR_APP
+    assert rig.scheduler.intervals == {}  # nothing open any more: the watch stops too
+
+
+def test_no_poll_without_a_visible_control_when_the_vendor_software_quits():
+    rig = connected()
+    rig.watch.name = "REALFORCE CONNECT.exe"
+    rig.scheduler.fire("watch")
+    rig.runner.run_all()
+    rig.monitor.unsubscribe("k")
+    assert rig.scheduler.intervals == {}
+    rig.watch.name = None
+    rig.monitor.check()
+    rig.runner.run_all()
+    assert len(rig.gateway.sessions) == 1 and rig.view.connection == VENDOR_APP
+    rig.monitor.subscribe("k", rig.views.append, rig.scheduler)
+    rig.runner.run_all()
+    assert rig.view.connection == CONNECTED and len(rig.scheduler.intervals) == 2
+
+
+def test_unplugged_with_no_control_visible_stops_the_watch():
+    rig = connected()
+    rig.monitor.unsubscribe("k")
+    rig.kb.unplug()
+    rig.monitor.toggle_swap()  # refused anyway: no keyboard I/O happens without a control
+    rig.monitor.close()
+    rig.scheduler.fire("watch")
+    rig.runner.run_all()
+    assert rig.scheduler.intervals == {}

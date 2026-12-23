@@ -272,7 +272,7 @@ def test_disappearing_controls_stop_the_polling():
     rig.send("willDisappear", "apc", "k")
     assert rig.plugin.timer.intervals
     rig.send("deleteAction", "keylock", "y")
-    assert rig.plugin.timer.intervals == {}
+    assert list(rig.plugin.timer.intervals) == ["realforce-keyboard:watch"]  # polling stopped; the handle is watched
     assert rig.plugin.actions == {}
 
 

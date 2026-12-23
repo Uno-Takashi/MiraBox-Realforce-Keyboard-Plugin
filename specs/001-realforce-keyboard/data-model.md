@@ -91,12 +91,20 @@ Control bar (APC knob); names as in `design/round-2/states.json`:
 | `vendor-app` | REALFORCE CONNECT runs | it quits (then a fresh read) | the last value dimmed, "VENDOR APP OPEN" |
 | `not-connected` | discovery finds no keyboard, or a transfer fails | the keyboard is found again (then a fresh read) | the last value dimmed, "NOT CONNECTED" |
 | `unsupported` | discovery finds only other Topre devices | a supported keyboard is found | dimmed, "UNSUPPORTED" (the info key names the product) |
+| read error | a read gave an unexpected answer (writes blocked) | the next good read | the last values, "READ ERROR" |
+| unknown model | the device-info model code is not in the table (reads only) | | "UNKNOWN MODEL" (knob and info key) |
+| unknown APC | the APC code is neither a level nor per-key mode (writes from the knob refused) | a known code | `--`, "UNKNOWN APC" |
 
 Keys (layout A), names as in `design/round-2/key-states.json`: `keylock-on` / `keylock-off`, `apc-1-5-active` /
 `apc-2-2-active` / `apc-3-0-active` / `apc-inactive` (the key's level is not the keyboard's), `swap-on` /
 `swap-off`, `info` (model code; firmware in the caption when there is room), `vendor-app`, `not-connected`; the
 save key: `save` ("SAVE"), `save-unsaved` (marker, "UNSAVED"), `saving`, `wait`. Every key also has `unread`
 (`--`).
+
+Polling and the watch: the first visible control starts the state poll (5 s) and the vendor watch (2 s); the last
+one to leave stops the poll. The watch keeps running while the keyboard handle is open, so the handle is closed when
+REALFORCE CONNECT starts even with no control visible; once nothing is open and no control is visible, it stops too.
+Without a visible control the keyboard is never read.
 
 Knob turns: one level per detent, clamped at 1.5 and 3.0 mm; the pending level is shown at once; 0.3 s after the
 last detent the last level is written once (a turn during a write is kept and written after it). A stepping

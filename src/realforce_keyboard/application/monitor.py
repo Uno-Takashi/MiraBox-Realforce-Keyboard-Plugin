@@ -174,14 +174,23 @@ class KeyboardMonitor:
             self.refresh()
 
     def unsubscribe(self, key: str) -> None:
-        """The last subscriber stops the polling (the keyboard handle stays open)."""
+        """The last subscriber stops the polling. The keyboard handle stays open, so the vendor-software watch keeps
+        running until it is closed (the plugin must close it when REALFORCE CONNECT starts)."""
         with self._lock:
             had = self._subscribers.pop(key, None) is not None
             scheduler = self._scheduler if had and not self._subscribers else None
+        if scheduler is not None:
+            scheduler.clear_interval(POLL_KEY)
+            self._stop_watch_if_idle()
+
+    def _stop_watch_if_idle(self) -> None:
+        """No control visible and nothing open: the watch has nothing left to protect."""
+        with self._lock:
+            idle = not self._subscribers and self._session is None
+            scheduler = self._scheduler if idle else None
             if scheduler is not None:
                 self._scheduler = None
         if scheduler is not None:
-            scheduler.clear_interval(POLL_KEY)
             scheduler.clear_interval(WATCH_KEY)
 
     def _show(self, key: str, callback: Callable[[View], None], view: View) -> None:
@@ -230,10 +239,11 @@ class KeyboardMonitor:
                 changes["wait"] = False
             if v.armed and now >= self._arm_until:
                 changes["armed"] = False
-            if v.connection == VENDOR_APP:
-                self._poll_wanted = True  # read again as soon as it is gone
+            if v.connection == VENDOR_APP and self._subscribers:
+                self._poll_wanted = True  # read again as soon as it is gone (only for a visible control)
         if changes:
             self._update(**changes)
+        self._stop_watch_if_idle()
         self._kick()
 
     def turn(self, ticks: int, on_result: ResultCallback | None = None) -> bool:
@@ -393,7 +403,7 @@ class KeyboardMonitor:
                         self._running = False
                     return
                 with self._lock:
-                    if self._view.connection == VENDOR_APP:
+                    if self._view.connection == VENDOR_APP and self._subscribers:
                         self._poll_wanted = True
                     step, seconds = self._next()
                     if not step:
@@ -458,6 +468,7 @@ class KeyboardMonitor:
             )
         self._publish()
         self._finish(writes + saves, False)
+        self._stop_watch_if_idle()
 
     def _lose(self, error: Exception) -> None:
         """The keyboard is gone (unplugged, refused): close it and show the last values dimmed."""
@@ -477,6 +488,7 @@ class KeyboardMonitor:
             )
         self._publish()
         self._finish(writes + saves, False)
+        self._stop_watch_if_idle()
 
     def _connect(self) -> KeyboardSession | None:
         with self._lock:

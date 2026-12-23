@@ -130,6 +130,9 @@ No HID report of any kind (output, feature or input) was sent to or read from th
 
 - Verified on the user's PC: the model and its interfaces, the installed vendor software and that it is not
   resident, the vendor collection the vendor app uses (MI_02).
+- Verified with the simulator and in CI only (2026-12-23): every behaviour of the plugin and the command line, 867
+  tests at 99 % branch coverage; the plugin process against a fake Stream Dock (the project's end-to-end test and
+  the skill's `fake-streamdock.mjs`); the plugin folder (`check-plugin.mjs`: no errors).
 - Verified only by others: the write frames `0x20`, `0x21`, `0x82`, `0x84`, `0x04` on a REALFORCE RGB (`013A`, the
   same R2 generation and the same Windows app), by rf_rgb's author.
 - Not verified anywhere: every read and `0x01` (toprelinux, never run on hardware); every command on the R2A
