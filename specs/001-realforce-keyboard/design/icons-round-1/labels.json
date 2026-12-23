@@ -1,0 +1,178 @@
+[
+  {
+    "label": "A",
+    "file": "design/icons/plugin/outline-main.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/icons/plugin/filled-main.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/icons/plugin/rounded-main.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/icons/plugin/keycap-main.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/icons/apc/outline-adjust.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/icons/apc/filled-adjust.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/icons/apc/rounded-adjust.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/icons/apc/keycap-adjust.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/icons/apc-level/outline-1-5mm.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/icons/apc-level/filled-1-5mm.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/icons/apc-level/rounded-1-5mm.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/icons/apc-level/keycap-1-5mm.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/icons/apc-level/outline-2-2mm.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/icons/apc-level/filled-2-2mm.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/icons/apc-level/rounded-2-2mm.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/icons/apc-level/keycap-2-2mm.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/icons/apc-level/outline-3-0mm.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/icons/apc-level/filled-3-0mm.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/icons/apc-level/rounded-3-0mm.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/icons/apc-level/keycap-3-0mm.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/icons/keylock/outline-locked.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/icons/keylock/filled-locked.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/icons/keylock/rounded-locked.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/icons/keylock/keycap-locked.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/icons/keylock/outline-unlocked.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/icons/keylock/filled-unlocked.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/icons/keylock/rounded-unlocked.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/icons/keylock/keycap-unlocked.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/icons/swap/outline-swapped.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/icons/swap/filled-swapped.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/icons/swap/rounded-swapped.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/icons/swap/keycap-swapped.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/icons/swap/outline-normal.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/icons/swap/filled-normal.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/icons/swap/rounded-normal.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/icons/swap/keycap-normal.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/icons/info/outline-main.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/icons/info/filled-main.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/icons/info/rounded-main.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/icons/info/keycap-main.svg"
+  },
+  {
+    "label": "AO",
+    "file": "design/icons/applink/outline-main.svg"
+  },
+  {
+    "label": "AP",
+    "file": "design/icons/applink/filled-main.svg"
+  },
+  {
+    "label": "AQ",
+    "file": "design/icons/applink/rounded-main.svg"
+  },
+  {
+    "label": "AR",
+    "file": "design/icons/applink/keycap-main.svg"
+  }
+]

@@ -1,0 +1,128 @@
+{
+  "Name": "Realforce Keyboard Plugin",
+  "Version": "0.1.0",
+  "Author": "Uno-Takashi",
+  "Description": "Shows and changes a REALFORCE R2A / R2SA 112JP keyboard's actuation point (APC), Key Lock and Caps Lock / Ctrl swap from a knob or keys, and saves them to the keyboard on request. Unofficial; not affiliated with MiraBox or Topre.",
+  "URL": "https://github.com/Uno-Takashi/MiraBox-Realforce-Keyboard-Plugin",
+  "Icon": "static/img/plugin.png",
+  "Category": "REALFORCE Keyboard",
+  "CategoryIcon": "static/img/category.png",
+  "CodePath": "RealforceKeyboard.exe",
+  "CodePathWin": "RealforceKeyboard.exe",
+  "CodePathMac": "RealforceKeyboard",
+  "SDKVersion": 3,
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "11"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.unotakashi.realforcekeyboard.apc",
+      "Name": "Actuation Point (knob)",
+      "Tooltip": "The keyboard's actuation point in the control bar. Turn for 1.5 / 2.2 / 3.0 mm, press to save to the keyboard.",
+      "Icon": "static/img/icon-apc.png",
+      "States": [
+        {
+          "Image": "static/img/knob.png"
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/knob.html"
+    },
+    {
+      "UUID": "com.unotakashi.realforcekeyboard.keylock",
+      "Name": "Key Lock",
+      "Tooltip": "Shows and switches the keyboard's Key Lock (by default the Windows and Hankaku/Zenkaku keys).",
+      "Icon": "static/img/icon-keylock.png",
+      "States": [
+        {
+          "Image": "static/img/key-keylock.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "propertyInspector/key.html"
+    },
+    {
+      "UUID": "com.unotakashi.realforcekeyboard.apckey",
+      "Name": "Actuation Point (key)",
+      "Tooltip": "Applies one actuation point (1.5, 2.2 or 3.0 mm), or steps through them; lit while the keyboard uses it.",
+      "Icon": "static/img/icon-apckey.png",
+      "States": [
+        {
+          "Image": "static/img/key-apckey.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "propertyInspector/apckey.html"
+    },
+    {
+      "UUID": "com.unotakashi.realforcekeyboard.swap",
+      "Name": "Caps Lock / Ctrl Swap",
+      "Tooltip": "Shows and switches the swap of Caps Lock and the left Ctrl.",
+      "Icon": "static/img/icon-swap.png",
+      "States": [
+        {
+          "Image": "static/img/key-swap.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "propertyInspector/key.html"
+    },
+    {
+      "UUID": "com.unotakashi.realforcekeyboard.info",
+      "Name": "Keyboard Info",
+      "Tooltip": "The keyboard's model code and state. Press to open REALFORCE CONNECT (the plugin steps aside while it runs).",
+      "Icon": "static/img/icon-info.png",
+      "States": [
+        {
+          "Image": "static/img/key-info.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/key.html"
+    },
+    {
+      "UUID": "com.unotakashi.realforcekeyboard.save",
+      "Name": "Save to Keyboard",
+      "Tooltip": "Saves the applied settings to the keyboard (at most once every 10 seconds).",
+      "Icon": "static/img/icon-save.png",
+      "States": [
+        {
+          "Image": "static/img/key-save.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/key.html"
+    }
+  ]
+}

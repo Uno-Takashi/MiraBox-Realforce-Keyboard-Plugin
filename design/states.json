@@ -1,0 +1,216 @@
+{
+  "description": "Control-bar states for the APC knob (svg-tools.mjs mockup). Themes: mono (the default, white on black), level (the colours Topre's software uses for the three points: blue 1.5 mm, green 2.2 mm, red 3.0 mm; amber for marks and warnings) and accent (one teal accent). Flags: lvl1-3 fill the gauge of layout A cumulatively, at15/at22/at30 mark the one current level in layouts B and C, locked shows the Key Lock, pending the unsaved marker, capMark/capBusy colour the caption.",
+  "themes": {
+    "mono": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "offline": "#5a5a5a",
+      "accent": "#ffffff",
+      "l15": "#ffffff",
+      "l22": "#ffffff",
+      "l30": "#ffffff",
+      "perkey": "#ffffff",
+      "busy": "#ffffff",
+      "mark": "#ffffff",
+      "lock": "#ffffff",
+      "error": "#ffffff"
+    },
+    "level": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "offline": "#5a5a5a",
+      "accent": "#60a5fa",
+      "l15": "#4c8dff",
+      "l22": "#34c759",
+      "l30": "#ff4d4d",
+      "perkey": "#e5e7eb",
+      "busy": "#60a5fa",
+      "mark": "#f5a623",
+      "lock": "#f5a623",
+      "error": "#f5a623"
+    },
+    "accent": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#3c3c3c",
+      "faded": "#5a5a5a",
+      "value": "#ffffff",
+      "neutral": "#ffffff",
+      "offline": "#5a5a5a",
+      "accent": "#2dd4bf",
+      "l15": "#2dd4bf",
+      "l22": "#2dd4bf",
+      "l30": "#2dd4bf",
+      "perkey": "#2dd4bf",
+      "busy": "#2dd4bf",
+      "mark": "#f5a623",
+      "lock": "#2dd4bf",
+      "error": "#f5a623"
+    }
+  },
+  "states": [
+    {
+      "name": "normal",
+      "tone": "l22",
+      "valueTone": "l22",
+      "flags": {
+        "lvl1": true,
+        "lvl2": true,
+        "at22": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "2.2",
+        "unit": "mm",
+        "caption": ""
+      }
+    },
+    {
+      "name": "light-locked",
+      "tone": "l15",
+      "valueTone": "l15",
+      "flags": {
+        "lvl1": true,
+        "at15": true,
+        "locked": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "1.5",
+        "unit": "mm",
+        "caption": ""
+      }
+    },
+    {
+      "name": "deep",
+      "tone": "l30",
+      "valueTone": "l30",
+      "flags": {
+        "lvl1": true,
+        "lvl2": true,
+        "lvl3": true,
+        "at30": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "3.0",
+        "unit": "mm",
+        "caption": ""
+      }
+    },
+    {
+      "name": "unsaved",
+      "tone": "l15",
+      "valueTone": "l15",
+      "flags": {
+        "lvl1": true,
+        "at15": true,
+        "pending": true,
+        "capMark": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "1.5",
+        "unit": "mm",
+        "caption": "UNSAVED"
+      }
+    },
+    {
+      "name": "saving",
+      "tone": "l15",
+      "valueTone": "l15",
+      "flags": {
+        "lvl1": true,
+        "at15": true,
+        "capBusy": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "1.5",
+        "unit": "mm",
+        "caption": "SAVING..."
+      }
+    },
+    {
+      "name": "perkey",
+      "tone": "perkey",
+      "valueTone": "perkey",
+      "flags": {},
+      "values": {
+        "label": "APC",
+        "value": "Per key",
+        "unit": "",
+        "caption": ""
+      }
+    },
+    {
+      "name": "vendor-app",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "lvl1": true,
+        "lvl2": true,
+        "at22": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "2.2",
+        "unit": "mm",
+        "caption": "VENDOR APP OPEN"
+      }
+    },
+    {
+      "name": "not-connected",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "lvl1": true,
+        "lvl2": true,
+        "at22": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "2.2",
+        "unit": "mm",
+        "caption": "NOT CONNECTED"
+      }
+    },
+    {
+      "name": "not-applied",
+      "tone": "l22",
+      "valueTone": "l22",
+      "flags": {
+        "lvl1": true,
+        "lvl2": true,
+        "at22": true,
+        "capMark": true
+      },
+      "values": {
+        "label": "APC",
+        "value": "2.2",
+        "unit": "mm",
+        "caption": "NOT APPLIED"
+      }
+    },
+    {
+      "name": "unread",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {},
+      "values": {
+        "label": "APC",
+        "value": "--",
+        "unit": "",
+        "caption": "READING"
+      }
+    }
+  ]
+}

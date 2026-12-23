@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <!-- Control-bar layout B (depth ladder): a key and its three actuation depths on the left, the current one lit; label, value and status on the right. -->
+  <rect width="176" height="112" fill="{{bg}}"/>
+  <path d="M24 14H40L44 24H20Z" fill="{{fg}}"/>
+  <path d="M32 28V92" stroke="{{dim}}" stroke-width="2"/>
+  {{#at15}}<rect x="16" y="37" width="32" height="10" rx="2" fill="{{tone}}"/>{{/at15}}{{^at15}}<rect x="20" y="40" width="24" height="4" rx="2" fill="{{dim}}"/>{{/at15}}
+  {{#at22}}<rect x="16" y="59" width="32" height="10" rx="2" fill="{{tone}}"/>{{/at22}}{{^at22}}<rect x="20" y="62" width="24" height="4" rx="2" fill="{{dim}}"/>{{/at22}}
+  {{#at30}}<rect x="16" y="81" width="32" height="10" rx="2" fill="{{tone}}"/>{{/at30}}{{^at30}}<rect x="20" y="84" width="24" height="4" rx="2" fill="{{dim}}"/>{{/at30}}
+  <text x="62" y="31" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="14" fill="{{fg}}">{{label}}</text>
+  {{#locked}}
+  <text x="141" y="31" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="{{lock}}">LOCK</text>
+  <path d="M149.5 22V19A3.5 3.5 0 0 1 156.5 19V22" fill="none" stroke="{{lock}}" stroke-width="2"/>
+  <rect x="146" y="22" width="14" height="10" rx="2" fill="{{lock}}"/>
+  {{/locked}}{{^locked}}
+  <path d="M156.5 22V17.5A3.5 3.5 0 0 0 149.5 17.5V18.5" fill="none" stroke="{{faded}}" stroke-width="2"/>
+  <rect x="147" y="23" width="12" height="8" rx="2" fill="none" stroke="{{faded}}" stroke-width="2"/>
+  {{/locked}}
+  <text x="62" y="71" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="30" fill="{{valueColor}}">{{value}}<tspan font-size="13" fill="{{fg}}" dx="5">{{unit}}</tspan></text>
+  {{#pending}}<circle cx="160" cy="62" r="4" fill="{{mark}}"/>{{/pending}}
+  {{#capMark}}<text x="62" y="95" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="{{mark}}">{{caption}}</text>{{/capMark}}
+  {{#capBusy}}<text x="62" y="95" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="{{busy}}">{{caption}}</text>{{/capBusy}}
+  {{^capMark}}{{^capBusy}}<text x="62" y="95" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="{{tone}}">{{caption}}</text>{{/capBusy}}{{/capMark}}
+  </svg>

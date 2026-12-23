@@ -1,0 +1,51 @@
+name: Bug report or keyboard report
+description: Something does not work, or you tried the plugin with a keyboard, firmware or system not marked as tested.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This plugin is unofficial: it is not affiliated with or endorsed by Topre or MiraBox. Please report problems
+        here, not to Topre or MiraBox support.
+  - type: input
+    id: keyboard
+    attributes:
+      label: Keyboard model
+      description: The model number on the label under the keyboard, and its USB id from Device Manager (for example VID_0853&PID_0140).
+      placeholder: R2SA-JP3-BK, VID_0853&PID_0140
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: As shown by REALFORCE CONNECT, or by the plugin's Keyboard Info key; "unknown" is fine.
+    validations:
+      required: true
+  - type: input
+    id: streamdock
+    attributes:
+      label: MiraBox Stream Dock device and software version
+      placeholder: N4 Pro, Stream Dock 3.10.206
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system, and whether REALFORCE CONNECT is installed or running
+      placeholder: Windows 11 24H2, REALFORCE CONNECT installed, not running
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The end of %APPDATA%\HotSpot\StreamDock\plugins\com.unotakashi.realforcekeyboard.sdPlugin\logs\plugin.log
+      render: text

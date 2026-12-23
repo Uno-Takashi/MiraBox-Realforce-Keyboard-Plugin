@@ -1,0 +1,59 @@
+[project]
+name = "realforce-keyboard-plugin"
+version = "0.1.0"
+description = "MiraBox Stream Dock plugin, command line and Python library for the Topre REALFORCE R2A / R2SA 112JP keyboard: actuation point, Key Lock, Caps Lock / Ctrl swap (unofficial)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "hidapi>=0.16",
+    "pillow>=13",
+    "websocket-client>=1.9",
+]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "ruff>=0.17",
+    "websockets>=17",
+]
+
+[tool.uv]
+# Do not resolve versions published less than a day ago (a delay against hijacked releases).
+exclude-newer = "1 day"
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "--cov --cov-report=term-missing:skip-covered"
+
+[tool.coverage.run]
+branch = true
+source = ["src/realforce_keyboard"]
+relative_files = true
+# The ctypes declarations of the Windows process and mutex API load only on Windows; tests/adapters/vendor runs
+# the watch above them with a fake API, and scripts/exe_smoke.py loads them in the frozen Windows binary.
+omit = ["src/realforce_keyboard/adapters/vendor/windows_api.py"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "\\.\\.\\.$",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "."]
+# Spec Kit's own scripts are kept as `specify init` wrote them.
+extend-exclude = [".specify"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

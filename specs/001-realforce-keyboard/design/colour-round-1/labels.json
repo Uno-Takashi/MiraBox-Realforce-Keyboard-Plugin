@@ -1,0 +1,178 @@
+[
+  {
+    "label": "A",
+    "file": "design/colour/apc-level/rounded-1-5mm-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/colour/apc-level/rounded-1-5mm-flat.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/colour/apc-level/rounded-1-5mm-duotone.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/colour/apc-level/rounded-1-5mm-gradient.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/colour/apc-level/rounded-1-5mm-pastel.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/colour/apc-level/rounded-1-5mm-neon.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/colour/apc-level/rounded-2-2mm-mono.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/colour/apc-level/rounded-2-2mm-flat.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/colour/apc-level/rounded-2-2mm-duotone.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/colour/apc-level/rounded-2-2mm-gradient.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/colour/apc-level/rounded-2-2mm-pastel.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/colour/apc-level/rounded-2-2mm-neon.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/colour/apc-level/rounded-3-0mm-mono.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/colour/apc-level/rounded-3-0mm-flat.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/colour/apc-level/rounded-3-0mm-duotone.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/colour/apc-level/rounded-3-0mm-gradient.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/colour/apc-level/rounded-3-0mm-pastel.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/colour/apc-level/rounded-3-0mm-neon.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/colour/keylock/rounded-locked-mono.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/colour/keylock/rounded-locked-flat.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/colour/keylock/rounded-locked-duotone.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/colour/keylock/rounded-locked-gradient.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/colour/keylock/rounded-locked-pastel.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/colour/keylock/rounded-locked-neon.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/colour/swap/rounded-swapped-mono.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/colour/swap/rounded-swapped-flat.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/colour/swap/rounded-swapped-duotone.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/colour/swap/rounded-swapped-gradient.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/colour/swap/rounded-swapped-pastel.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/colour/swap/rounded-swapped-neon.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/colour/plugin/rounded-main-mono.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/colour/plugin/rounded-main-flat.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/colour/plugin/rounded-main-duotone.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/colour/plugin/rounded-main-gradient.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/colour/plugin/rounded-main-pastel.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/colour/plugin/rounded-main-neon.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/colour/keylock/rounded-unlocked-off.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/colour/swap/rounded-normal-off.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/colour/apc-level/rounded-1-5mm-off.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/colour/apc-level/rounded-2-2mm-off.svg"
+  },
+  {
+    "label": "AO",
+    "file": "design/colour/apc-level/rounded-3-0mm-off.svg"
+  },
+  {
+    "label": "AP",
+    "file": "design/colour/applink/rounded-main-off.svg"
+  },
+  {
+    "label": "AQ",
+    "file": "design/colour/applink/rounded-main-duotone.svg"
+  },
+  {
+    "label": "AR",
+    "file": "design/colour/info/rounded-main-duotone.svg"
+  }
+]

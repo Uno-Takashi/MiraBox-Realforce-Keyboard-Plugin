@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <g fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+    <rect x="15" y="15" width="114" height="114" rx="22"/>
+    <rect x="27" y="21" width="90" height="88" rx="12"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" transform="translate(72 65) scale(0.56) translate(-72 -72)">
+    <rect x="18" y="74" width="108" height="48" rx="10"/>
+    <circle cx="40" cy="91" r="4" fill="currentColor" stroke="none"/>
+    <circle cx="56" cy="91" r="4" fill="currentColor" stroke="none"/>
+    <circle cx="72" cy="91" r="4" fill="currentColor" stroke="none"/>
+    <circle cx="88" cy="91" r="4" fill="currentColor" stroke="none"/>
+    <circle cx="104" cy="91" r="4" fill="currentColor" stroke="none"/>
+    <path d="M54 106H90"/>
+    <path class="accent" stroke="currentColor" d="M72 20V58"/>
+    <polyline class="accent" stroke="currentColor" points="60 46 72 58 84 46"/>
+  </g>
+</svg>

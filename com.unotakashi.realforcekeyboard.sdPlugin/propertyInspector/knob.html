@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>REALFORCE actuation point (knob)</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+
+<body>
+  <div class="row">
+    <label for="theme">Colours</label>
+    <select id="theme" data-setting="theme" data-default="mono">
+      <option value="mono">White on black</option>
+      <option value="level">Level colours (blue 1.5, green 2.2, red 3.0)</option>
+    </select>
+  </div>
+  <div class="help">
+    <p>Turn right for a deeper actuation point (1.5, 2.2, 3.0 mm), left for a lighter one. The change applies when
+      the knob stops and lasts until the keyboard is unplugged.</p>
+    <p>Press the knob to save the settings to the keyboard (at most once every 10 seconds).</p>
+    <p>While REALFORCE CONNECT is open the plugin steps aside and changes nothing.</p>
+  </div>
+  <script src="pi.js"></script>
+</body>
+
+</html>
