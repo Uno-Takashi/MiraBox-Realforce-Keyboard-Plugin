@@ -42,15 +42,17 @@ present" below).
 ## Decisions for the user
 
 Each changes the spec or the plan. Recommended answers first. Answered on 2026-12-23: U1 (go with limits) and U3
-(a: temporary, saved by a knob press), recorded in `spec.md` ("Clarifications"). Still open: U2, U4, U5.
+(a: temporary, saved by a knob press), then U2, U4, U5 and the save key, all recorded in `spec.md`
+("Clarifications"). Nothing is open.
 
 | # | Decision | Options | Recommended | Affects |
 |---|---|---|---|---|
 | U1 | Go / no-go | Go with limits; Go; Stop | Go with limits (the limits above). **Answered 2026-12-23: Go with limits** | everything |
-| U2 | The exact model on the keyboard's label (underside), and its firmware if known | R2A-JP4-BK, R2A-JPV-IV, R2SA-JP3-BK, R2SA-JP3-IV, other | read the label; the device-info read confirms it in the first hardware session | the model allow-list, `docs/protocol.md` |
+| U2 | The exact model on the keyboard's label (underside), and its firmware if known | R2A-JP4-BK, R2A-JPV-IV, R2SA-JP3-BK, R2SA-JP3-IV, other | read the label; the device-info read confirms it in the first hardware session. **Answered 2026-12-23: R2SA-JP3-BK** (to confirm against the keyboard's own answer) | the model allow-list, `docs/protocol.md` |
 | U3 | Changes temporary or saved by default | (a) applied only, saved by a knob press; (b) saved automatically after each change, at most once per 10 s | (a): no flash wear, an unplug undoes a mistake, matches the vendor app's "Save to keyboard". **Answered 2026-12-23: (a)** | FR-005, the knob press, the unsaved marker |
-| U4 | App-linked APC | (a) later feature; (b) in this feature, following the application in front; (c) in this feature, only start and quit | (a) until the hardware checks show that an applied change lasts without a save; then (b) | User Story 6, FR-011, an extra adapter |
-| U5 | Which features first | (a) knob + Key Lock + info, then favourite keys + swap, app-linked last; (b) all of User Stories 1 to 5 at once; (c) knob only | (a): the knob is the main value; the Key Lock key is the simplest write; info is needed for the model check | the order of `tasks.md` phases |
+| U4 | App-linked APC | (a) later feature; (b) in this feature, following the application in front; (c) in this feature, only start and quit | (a) until the hardware checks show that an applied change lasts without a save; then (b). **Answered 2026-12-23: not built** (out of scope; no application watching) | User Story 6, FR-011, an extra adapter |
+| U5 | Which features first | (a) knob + Key Lock + info, then favourite keys + swap, app-linked last; (b) all of User Stories 1 to 5 at once; (c) knob only | (a): the knob is the main value; the Key Lock key is the simplest write; info is needed for the model check. **Answered 2026-12-23: v1 = APC knob, Key Lock key, favourite APC keys, Caps/Ctrl swap key, info key and a save key** | the order of `tasks.md` phases |
+| U6 | A save key for setups without a knob | build it; rely on the keyboard's Fn+F9 | build it. **Answered 2026-12-23: build it** (explicit press only, the 10 s limit shared with the knob, shows the unsaved marker) | User Story 6, FR-004, FR-011 |
 
 Also needed before the first hardware session (consent, not a design choice): installing `hidapi` into the
 Windows Python (3.11.9 is installed; hidapi is not), or using a uv-managed Python on Windows.
@@ -183,7 +185,8 @@ Ranked by value and safety ("with limits" = needs the checks above first).
 | 3 | Keys: favourite APC | one key per level or a stepping key | `0x23`, `0x20` | with limits | US3 |
 | 4 | Key: Caps/Ctrl swap | toggle and show | `0x85`, `0x84` | with limits | US4 |
 | 5 | Key: device info | model, firmware, state; press opens REALFORCE CONNECT | `0x02`; process check | feasible (read unverified) | US5 |
-| 6 | App-linked APC | switch the level while chosen applications are in use, never saved | `0x20` + foreground watch or `ApplicationsToMonitor` | with limits (applied change must last without a save) | US6 |
+| 6 | Key: save to keyboard | saves the applied settings on an explicit press (10 s limit shared with the knob) | `0x04` | with limits (save tested by rf_rgb on an R2 RGB) | US6 |
+| - | App-linked APC | switch the level while chosen applications are in use | `0x20` + foreground watch or `ApplicationsToMonitor` | feasible with limits, **not built** (user, 2026-12-23) | out of scope |
 | 7 | Per-key APC presets | for example WASD and arrows 1.5 mm, the rest 2.2 mm | `0x22`, `0x21` | with limits (multi-frame write) | later feature |
 | 8 | Indicator colour / brightness | seven colours, three brightness levels | `0x42`-`0x45` | with limits, encoding unknown | later feature |
 | 9 | OS lock keys | Caps / Num / Scroll Lock through the OS | none | feasible | out of scope |
@@ -192,9 +195,8 @@ Ranked by value and safety ("with limits" = needs the checks above first).
 
 ## Open questions
 
-- U2, U4 and U5 above (U1 and U3 answered on 2026-12-23).
-- Whether a separate save key is wanted for setups without an APC knob (today: the keyboard's Fn+F9).
-- Whether reads need `0x01`, and whether `0x01` end or closing the handle reverts unsaved changes (hardware
+- None for the user (U1 to U6 answered on 2026-12-23).
+- For the hardware session: whether reads need `0x01`, and whether `0x01` end or closing the handle reverts unsaved changes (hardware
   step 2 and 4).
 - The APC value the keyboard reports in per-key mode (hardware step 3).
 - Whether a request makes the indicators flash (hardware steps 2 and 8).

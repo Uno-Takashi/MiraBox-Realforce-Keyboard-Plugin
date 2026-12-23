@@ -94,6 +94,17 @@ const stroke = {
       `<polyline ${A} stroke="currentColor" points="${pts(chevron(56, 104, 66, 104, 8, 8))}"/>`,
     ];
   },
+  save(st) {
+    // Drawn after round 1, in the chosen style: an arrow down into the keyboard.
+    const dots = [40, 56, 72, 88, 104].map((x) => `<circle cx="${x}" cy="91" r="${st.dotR - 1}" fill="currentColor" stroke="none"/>`);
+    return [
+      `<rect x="18" y="74" width="108" height="48" rx="${Math.min(st.r, 14)}"/>`,
+      ...dots,
+      `<path d="M54 106H90"/>`,
+      `<path ${A} stroke="currentColor" d="M72 20V58"/>`,
+      `<polyline ${A} stroke="currentColor" points="${pts(chevron(72, 20, 72, 58, 12, 12))}"/>`,
+    ];
+  },
 };
 
 function strokeSvg(st, parts) {
@@ -169,6 +180,13 @@ const filled = {
       `<path ${A} fill="currentColor" d="M60 96L72 106L60 116Z"/>`,
     ];
   },
+  save() {
+    const holes = [33, 49, 65, 81, 97].map((x) => rrect(x, 84, 10, 10, 2));
+    return [
+      `<path fill="currentColor" fill-rule="evenodd" d="${rrect(18, 72, 108, 52, 12)}${holes.join("")}${rrect(49, 102, 46, 10, 3)}"/>`,
+      `<path ${A} fill="currentColor" d="M66 16H78V46H66ZM54 46H90L72 64Z"/>`,
+    ];
+  },
 };
 
 // ---------- the icon list ----------
@@ -184,6 +202,7 @@ const ICONS = [
   ["swap", "normal", (f) => f.swap(false)],
   ["info", "main", (f) => f.info()],
   ["applink", "main", (f) => f.applink()],
+  ["save", "main", (f) => f.save()],
 ];
 
 const bind = (obj, st) => Object.fromEntries(Object.entries(obj).map(([k, fn]) => [k, (...a) => fn(st, ...a)]));
@@ -206,5 +225,7 @@ for (const [icon, state, make] of ICONS) {
   }
 }
 // The order for the round-1 sheet: one row per icon and state, one column per family.
-writeFileSync(join(repo, "design", "icons-sheet-order.txt"), order.map((f) => relative(repo, f)).join("\n") + "\n");
+// The save icon came after round 1 and is not on that sheet.
+const round1 = order.filter((f) => !f.includes(`${join("icons", "save")}`));
+writeFileSync(join(repo, "design", "icons-sheet-order.txt"), round1.map((f) => relative(repo, f)).join("\n") + "\n");
 console.log(`${order.length} icons`);

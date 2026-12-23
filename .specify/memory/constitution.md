@@ -48,9 +48,8 @@ keyboard, start its bootloader or wear its flash.
 
 The plugin needs no account, token or credential and makes no network requests. It never opens `.env` files,
 other applications' token stores or the user's documents. Logs hold device state and errors, not typed text or
-key events (the plugin never opens the keyboard's typing interface). App-linked APC looks only at the
-executable name of the application that started or came to the front, keeps the names the user chose in the
-action's settings on the user's machine, and logs no other application names.
+key events (the plugin never opens the keyboard's typing interface). It does not watch which applications run,
+except for the vendor software's own processes (Principle I).
 
 ### III. Test-first against fakes
 
@@ -120,4 +119,4 @@ and a note in the pull request. Widening an allow-list also needs the command's 
 simulator support, tests, and a check on the real keyboard with the user present. Plans re-check the gates
 after each amendment.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

@@ -4,8 +4,8 @@
      the user's picks. Sheets live next to it in design/; plan.md will link this file; the state names become the
      states of data-model.md. -->
 
-Status: round 1 prepared on 2026-12-22; the user chose the icon family and both layouts on 2026-12-23; colour
-round 2 prepared on 2026-12-23, colour theme not chosen yet. No Topre or REALFORCE logo is used; the keycap,
+Status: decided on 2026-12-23 (icon family, layouts, colours and themes). The final icons are in `design/final/`;
+the plugin draws every picture with Pillow from the same geometry (see "Final icons"). No Topre or REALFORCE logo is used; the keycap,
 padlock, keyboard and arrow shapes are drawn from scratch.
 
 ## Decisions
@@ -16,8 +16,10 @@ padlock, keyboard and arrow shapes are drawn from scratch.
 | 2026-12-23 | APC knob control bar | **layout B, depth ladder** | control bar round 1, layout B |
 | 2026-12-23 | Key faces | **layout A, icon and caption** | key faces round 1, layout A |
 | 2026-12-23 | Control-bar default theme | **mono** (white on black); the level theme stays a candidate as in round 1 | control bar round 2, column 1 |
-| open | Colour themes besides mono (level, cyan-magenta, lime-violet, neon-level, none) and the key treatment | waiting for the user | colour round 2 |
-| open | Category icon (56x56) | to draw from the rounded plugin icon | |
+| 2026-12-23 | Icon and control-bar colours | **level** (duotone: white lines, the accent in blue 1.5 mm / green 2.2 mm / red 3.0 mm; Key Lock amber, swap cyan, others blue) | colour round 2, column B, G, L, Q, V, AA, AF, AK, AP, AU, AZ |
+| 2026-12-23 | Themes of the control bar and the key faces | **mono** (default) and **level**, chosen per control in the property inspector | control bar round 2 and key faces round 2, columns 1 and 2 |
+| 2026-12-23 | Save key icon | an arrow down into the keyboard, drawn after the rounds in the rounded style (for review with the final icons) | final icons, H |
+| 2026-12-23 | Category icon (56x56) | the rounded plugin icon in white | final icons, B |
 
 Sheets are PNG renders of each folder's `sheet.html` (headless Chrome on the Windows host); open `sheet.html` for
 the same page in a browser. Letters run left to right, top to bottom; `labels.json` in each folder maps every
@@ -119,7 +121,29 @@ APC level colours.
 Option: cyan-magenta or lime-violet with the APC depth line in the level colours, as neon-level does, if the user
 wants the two-colour look and the level colours together.
 
-Chosen: **(waiting for the user)**.
+Chosen on 2026-12-23: **level** (column 2). The fluorescent themes are not built.
+
+## Final icons
+
+[design/final-icons/sheet.png](design/final-icons/sheet.png) (2026-12-23), from `design/final/` (written by
+`node design/scripts/gen-final.mjs .`):
+
+| Letter | File (`design/final/`) | Plugin image | Colours |
+|---|---|---|---|
+| A | `plugin.svg` | `static/img/plugin.png` (144x144) | the keyboard on a #111418 tile, accent key #60a5fa |
+| B | `category.svg` | `static/img/category.png` (56x56) | white |
+| C | `icon-apc.svg` | `static/img/icon-apc.png` (72x72), APC knob | white, arrowheads #60a5fa |
+| D | `icon-apckey.svg` | `static/img/icon-apckey.png`, favourite APC key | white, depth line #34c759 |
+| E | `icon-keylock.svg` | `static/img/icon-keylock.png`, Key Lock key | white, keyhole #f5a623 |
+| F | `icon-swap.svg` | `static/img/icon-swap.png`, Caps / Ctrl swap key | white, arrows #22d3ee |
+| G | `icon-info.svg` | `static/img/icon-info.png`, info key | white, glyph #60a5fa |
+| H | `icon-save.svg` | `static/img/icon-save.png`, save key | white, arrow #60a5fa |
+
+The PNG renderer of the skill (`@resvg/resvg-js`) is not installed (an outside install needs the user's consent),
+so `svg-tools.mjs export` is not used. As in the user's other plugins, the pictures are drawn with Pillow:
+`src/realforce_keyboard/adapters/render/icons.py` holds the same shapes as `design/scripts/gen-icons.mjs`
+(rounded family), `scripts/make_images.py` writes the static images, and `scripts/screenshots.py` draws
+`docs/images/icons.png` for comparison with this sheet.
 
 ## Control bar
 
@@ -192,7 +216,8 @@ states (vendor app open, not connected, reading) have no glow.
 | glow (blur radius) | none | none | 2 px | 2 px | 2 px |
 | vendor app, not connected, reading | #5a5a5a, no glow | same | same | same | same |
 
-Colour themes besides mono: **(waiting for the user)**.
+Colour themes besides mono, chosen on 2026-12-23: **level** (column 2). Both mono and level are built; the
+fluorescent themes are not.
 
 ## Key faces
 
@@ -221,7 +246,8 @@ also shows the 72x72 size. The icons are the `rounded` family (chosen on 2026-12
 | 8 | `vendor-app` (shown on the Key Lock key) | V | W | X |
 | 9 | `not-connected` | Y | Z | AA |
 
-Chosen on 2026-12-23: **layout A (icon and caption)**.
+Chosen on 2026-12-23: **layout A (icon and caption)**, themes **mono** and **level** (round 2, columns 1 and 2).
+The save key uses the same layout with the save icon (final icons, H).
 
 Round 2 (colour themes for layout A, 2026-12-23):
 [design/key-faces-round-2-a/sheet.png](design/key-faces-round-2-a/sheet.png). One row per state, columns mono /
@@ -244,13 +270,9 @@ the first colour, the accent parts the second; inactive and stood-down keys are 
 
 ## Questions for the user
 
-Answered on 2026-12-23: the icon family (rounded), the control-bar layout (B), the key-face layout (A), mono as
-the default. Still open:
-
-1. Colour themes to offer besides mono for the control bar and the keys: level, cyan-magenta, lime-violet,
-   neon-level, several, or none (letters in the round-2 tables).
-2. For the two-colour fluorescent themes: keep their own accent for the APC depth line, or use the level colours
-   there (as neon-level does).
+All answered on 2026-12-23: the icon family (rounded), the control-bar layout (B), the key-face layout (A), the
+colours (level) and the themes (mono, the default, and level). Left to review on the device (step 16): the save
+key's icon and every picture at real size.
 
 ## Regenerating
 

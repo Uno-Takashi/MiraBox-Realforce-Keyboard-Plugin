@@ -1,0 +1,34 @@
+[
+  {
+    "label": "A",
+    "file": "design/final/plugin.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/final/category.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/final/icon-apc.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/final/icon-apckey.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/final/icon-keylock.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/final/icon-swap.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/final/icon-info.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/final/icon-save.svg"
+  }
+]

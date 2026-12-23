@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -43,4 +43,6 @@
 - Validation run 2 (2026-12-23, after the clarification session): FR-005 resolved (temporary changes, saved only
   by a knob press). 15/16 items passing, unchanged: one `[NEEDS CLARIFICATION]` marker remains (User Story 6,
   app-linked APC now or later, front application or start and quit).
+- Validation run 3 (2026-12-23, after the remaining answers): User Story 6 is now the save key, app-linked APC is
+  out of scope, the model is R2SA-JP3-BK. 16/16 items passing.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft (feasibility approved as go with limits on 2026-12-23; one open question: app-linked APC)
+**Status**: Clarified (all questions answered on 2026-12-23; feasibility approved as go with limits)
 
 **Input**: User description: "MiraBox Realforce Keyboard Plugin: an unofficial, open-source MiraBox Stream Dock
 plugin that shows and changes the settings of a Topre REALFORCE R2A / R2SA 112-key JIS keyboard with APC
@@ -26,6 +26,14 @@ anything not on the allow-list. Tests must never touch the real keyboard."
 - Q: Are changes temporary (lost when the keyboard is unplugged, saved only by a knob press) or saved
   automatically after each change? → A: Temporary: turns and key presses only apply a change; the keyboard keeps
   it only after an explicit knob press, at most once every 10 seconds.
+- Q: Which keyboard model is on the label? → A: R2SA-JP3-BK (REALFORCE R2SA, 112-key JIS, APC); the keyboard's own
+  device-info answer confirms it in the first hardware session.
+- Q: Is app-linked APC (switching the level by application) in this feature? → A: No: it is not built, and the
+  plugin does not watch applications.
+- Q: Which controls does the first version have, and how are changes saved without a knob? → A: All of the APC
+  knob, the Key Lock key, the favourite APC keys, the Caps Lock / Ctrl swap key, the info key and a separate
+  "Save to keyboard" key (explicit press only, at most once every 10 seconds, shows the unsaved marker). Colours:
+  white on black by default, with a "level" theme (blue 1.5 mm, green 2.2 mm, red 3.0 mm) to choose.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -172,27 +180,28 @@ quitting; check the pictures and that no request is sent while it runs.
 
 ---
 
-### User Story 6 - Actuation point that follows the application (Priority: P6)
+### User Story 6 - Save to keyboard with a key (Priority: P6)
 
-The user lists applications (games) with a level each. When one of them is in use, the keyboard switches to its
-level; afterwards it returns to the level it had before. The switch is applied, never saved.
+Changes are applied but not saved. The user keeps them on the keyboard with one key, for example on a Stream Dock
+without knobs.
 
-[NEEDS CLARIFICATION: Is app-linked APC wanted in this first feature, or later? And should it follow the
-application in front (switching on every Alt+Tab) or only the start and end of the application?]
+- **Shows**: a save symbol; the unsaved marker while the plugin's last change is unsaved; "saving", then done;
+  "wait" when pressed again too soon.
+- **Press** (on release): saves the applied settings to the keyboard.
 
-**Why this priority**: something the vendor software cannot do, but it depends on detecting applications and on
-an applied change lasting without a save, both unverified.
+**Why this priority**: without a knob there is no other way to save from the plugin (the keyboard's own Fn+F9
+still works).
 
-**Independent Test**: with a fake application source and the simulator, simulate a listed game starting and
-quitting; check the changes sent and the level restored.
+**Independent Test**: place the save key and a Key Lock key against the simulator; press the Key Lock key, then
+the save key; check that the simulator received exactly one save and that the marker went away.
 
 **Acceptance Scenarios**:
 
-1. **Given** the keyboard uses 2.2 mm and "game.exe" is listed with 1.5 mm, **When** game.exe comes into use,
-   **Then** the keyboard receives one change to 1.5 mm and no save.
-2. **Given** that switch, **When** game.exe is no longer in use, **Then** the keyboard returns to 2.2 mm.
-3. **Given** the user changed the level by hand while game.exe was in use, **When** game.exe is no longer in use,
-   **Then** the user's level stays (the plugin does not undo the user).
+1. **Given** an unsaved change, **When** the save key is released, **Then** it shows "saving", the keyboard
+   receives one save, and the unsaved marker goes away on every control.
+2. **Given** nothing is unsaved, **When** the save key is released, **Then** nothing is sent.
+3. **Given** a save (from the key or the knob) less than 10 seconds ago, **When** the save key is released,
+   **Then** nothing is sent and the key says to wait.
 
 ### Edge Cases
 
@@ -208,8 +217,8 @@ quitting; check the changes sent and the level restored.
 - The keyboard's own save (Fn+F9) or an unplug: the plugin cannot see them; the unsaved marker means "changed by
   this plugin since its last save", cleared when the keyboard is found again after an unplug.
 - Save pressed again within 10 seconds: refused with a visible "wait".
-- No APC knob placed (keys only): changes stay applied but unsaved; the keyboard's own Fn+F9 saves them. A
-  separate save key is not part of this feature.
+- No APC knob placed (keys only): the save key saves; without one, changes stay applied but unsaved (the
+  keyboard's own Fn+F9 still saves them).
 - Per-key mode: the knob shows "Per key"; a single detent does not overwrite the per-key points (scenario 1.8).
 - Stream Dock restarted or the control moved: the plugin reads the keyboard again and redraws.
 - A second keyboard of the same model plugged in: the plugin uses the first one found and the info key says that
@@ -226,12 +235,13 @@ quitting; check the changes sent and the level restored.
   and apply only the last level once turning stops.
 - **FR-003**: Every change MUST be read back; when the keyboard's value differs, the control MUST show an alert
   and the real value.
-- **FR-004**: A knob press MUST save the applied settings to the keyboard only when something is unsaved, only on
-  that explicit press, and at most once every 10 seconds.
+- **FR-004**: A knob press or a press of the save key MUST save the applied settings to the keyboard only when
+  something is unsaved, only on that explicit press, and at most once every 10 seconds for the keyboard (the knob
+  and the save key share the limit).
 - **FR-005**: Changes MUST be applied without saving (they last until the keyboard is unplugged or saved). Knob
-  turns, the Key Lock, swap and favourite APC keys, app-linked switching and refreshes MUST never save; only the
-  knob press of FR-004 saves.
-- **FR-006**: The control bar MUST show a marker while the plugin's last change is unsaved.
+  turns, the Key Lock, swap and favourite APC keys and refreshes MUST never save; only the presses of FR-004
+  save.
+- **FR-006**: The control bar and the save key MUST show a marker while the plugin's last change is unsaved.
 - **FR-007**: The Key Lock key MUST show and switch the Key Lock; the swap key MUST show and switch the Caps Lock
   / left Ctrl swap.
 - **FR-008**: A favourite APC key MUST apply its level (or the next level, wrapping, in stepping mode), send
@@ -241,8 +251,8 @@ quitting; check the changes sent and the level restored.
 - **FR-010**: While the vendor software runs, the plugin MUST send and read nothing, release the keyboard, and
   show it on every control; it MUST resume and read the keyboard within 5 seconds after the vendor software
   quits.
-- **FR-011**: App-linked APC (if in scope, see User Story 6) MUST apply the listed level without saving and
-  restore the previous level afterwards unless the user changed it meanwhile.
+- **FR-011**: The save key MUST show the unsaved marker, "saving" while it saves, and "wait" when the shared
+  10-second limit refuses a press.
 - **FR-012**: The plugin MUST talk only to the REALFORCE R2A / R2SA 112JP and only through the requests on the
   constitution's allow-list; it MUST never send a factory reset, a firmware or bootloader request, lighting or
   per-key colour requests, the per-key lock map, or any request not on the allow-list.
@@ -252,8 +262,8 @@ quitting; check the changes sent and the level restored.
   control is visible; the plugin MUST not query the keyboard while none of its controls is visible.
 - **FR-015**: Key presses MUST act on release and knob presses on release.
 - **FR-016**: Every state of every control (normal, unsaved, saving, wait, per key, not connected, vendor
-  software open, error, nothing read yet) MUST have a picture; the control bar MUST default to white on black,
-  with colour themes optional.
+  software open, error, nothing read yet) MUST have a picture; every control MUST default to white on black,
+  with a "level" colour theme (blue 1.5 mm, green 2.2 mm, red 3.0 mm) to choose per control.
 - **FR-017**: The plugin MUST need no account or credential and MUST make no network requests.
 - **FR-018**: Tests MUST run without the real keyboard, the network or the vendor software, and MUST be written
   before the code they cover.
@@ -266,9 +276,8 @@ quitting; check the changes sent and the level restored.
   connected, vendor software open, unsupported), and its settings.
 - **Keyboard settings**: the all-key actuation point (1.5, 2.2, 3.0 mm or per key), Key Lock (on, off),
   Caps Lock / Ctrl swap (on, off), and whether the plugin's last change is saved.
-- **Action instance**: one placed key or knob, its kind (APC knob, Key Lock, favourite APC, swap, info), its
-  settings (level or stepping mode, title, theme) and the picture it shows.
-- **App rule** (User Story 6): an application name and the level to use while it is in use.
+- **Action instance**: one placed key or knob, its kind (APC knob, Key Lock, favourite APC, swap, info, save), its
+  settings (level or stepping mode, theme) and the picture it shows.
 
 ## Success Criteria *(mandatory)*
 
@@ -287,17 +296,17 @@ quitting; check the changes sent and the level restored.
 
 ## Assumptions
 
-- Hardware: the user's REALFORCE 112-key JIS keyboard with APC (USB `0853:0140`, product string "REALFORCE
-  112JP"), wired USB; the exact model on its label (R2A-JP4-BK, R2A-JPV-IV, R2SA-JP3-BK or R2SA-JP3-IV) and its
-  firmware are still to be read. A MiraBox Stream Dock N4 Pro with Stream Dock 3.10.206.1211 on Windows 11.
+- Hardware: the user's REALFORCE R2SA-JP3-BK (112-key JIS with APC, USB `0853:0140`, product string "REALFORCE
+  112JP"), wired USB; the label read by the user on 2026-12-23, the firmware still to be read. A MiraBox Stream Dock N4 Pro with Stream Dock 3.10.206.1211 on Windows 11.
 - Operating systems: Windows 11 is the target and is tried on hardware; macOS builds are made by CI and not
   tried; Stream Dock has no Linux version.
 - Behaviour defaults the user can change: act on key release and knob release; the knob stops at its ends; the
   stepping key wraps; show a change at once, then confirm it with the keyboard; turning right means deeper.
-- Changes are applied without saving and saved only by a knob press (FR-004, FR-005; clarified 2026-12-23).
+- Changes are applied without saving and saved only by a knob press or the save key (FR-004, FR-005; clarified
+  2026-12-23).
 - Go with limits (clarified 2026-12-23): until the first hardware session with the user confirms the reads and
   what happens to an applied change when the plugin closes the keyboard, the behaviour that depends on them
-  (refreshing, read-back, the unsaved marker, app-linked APC) is built and tested against the simulator only.
+  (refreshing, read-back, the unsaved marker) is built and tested against the simulator only.
 - The plugin refreshes slowly (every 5 to 10 seconds) and only while one of its controls is visible.
 - One keyboard at a time; the first one found is used.
 - Every setting the plugin changes can also be restored on the keyboard itself (its APC key, Fn+F12 for the Key
@@ -306,4 +315,5 @@ quitting; check the changes sent and the level restored.
   per-key actuation presets (a later feature, after the per-key requests are checked); on-board profiles,
   keymap layers and full key remapping; per-key RGB, lighting effects and the indicator LED colour and
   brightness; battery (wired keyboard); firmware updates and factory reset; driving the vendor software's
-  window; other REALFORCE models (R3, R3S, GX1, R2 RGB, other layouts); the OS Caps / Num / Scroll Lock states.
+  window; other REALFORCE models (R3, R3S, GX1, R2 RGB, other layouts); the OS Caps / Num / Scroll Lock states;
+  switching the actuation point by application (app-linked APC, decided 2026-12-23: not built).
